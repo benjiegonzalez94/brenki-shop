@@ -57,23 +57,39 @@ export type OrderStatus =
 export type PaymentMethod = "payphone" | "bank_transfer";
 
 /**
- * Estado financiero independiente del estado logístico del pedido.
+ * Estado financiero del cobro persistido en `public.orders.payment_status`.
+ * Alineado 1:1 con la restricción `CHECK` del esquema PostgreSQL.
  */
 export type PaymentStatus =
   | "pending"
-  | "awaiting_verification"
-  | "paid"
-  | "failed"
-  | "refunded"
-  | "cancelled";
+  | "in_review"
+  | "approved"
+  | "rejected"
+  | "refunded";
 
 /**
- * Tipos de descuento soportados por cupones y campañas promocionales.
+ * Zonas tarifarias de envío en Ecuador soportadas en `public.orders.shipping_zone`.
+ */
+export type ShippingZone = "manta" | "manabi" | "national";
+
+/**
+ * Tipos de descuento soportados por cupones y campañas promocionales (`public.promotions.discount_type`).
  * Los montos fijos se expresan siempre en centavos enteros de dólar USD (`fixed_cents`).
  */
 export type DiscountType = "percentage" | "fixed_cents" | "free_shipping";
 
 /**
- * Tallas estándar disponibles para prendas del catálogo Brenki.
+ * Tallas válidas para variantes vendibles en `public.product_variants.size`.
+ * Incluye `UNICA` para gorras y accesorios urbanos sin diferenciación de talla.
  */
-export type ClothingSize = "S" | "M" | "L" | "XL" | "XXL";
+export type ClothingSize = "XS" | "S" | "M" | "L" | "XL" | "XXL" | "UNICA";
+
+/**
+ * Motivos auditables de movimiento de inventario en `public.inventory_logs.reason`.
+ */
+export type InventoryLogReason =
+  | "order_placed"
+  | "order_cancelled"
+  | "admin_restock"
+  | "admin_adjustment"
+  | "initial_seed";
