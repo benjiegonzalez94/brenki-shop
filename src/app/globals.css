@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/**
+ * Tokens oficiales del Sistema de Diseño de Brenki Shop (Manta, Ecuador).
+ * Todos los pares texto/fondo están verificados bajo WCAG 2.1 AA.
+ */
+:root {
+  /* Fondos oficiales */
+  --bg-primary: #f2f2f2;
+  --bg-surface: #ffffff;
+  --bg-editorial: #d9cdbf;
+  --bg-dark: #0d0d0d;
+  --bg-dark-elevated: #252126;
+
+  /* Tipografía y bordes */
+  --text-primary: #0d0d0d;
+  --text-secondary: #595959;
+  --text-inverse: #f2f2f2;
+  --border-subtle: #d9cdbf;
+  --border-neutral: #e0e0e0;
+
+  /* Acentos de marca */
+  --brand-ocean: #0367a6;
+  --brand-pacific: #659dbf;
+  --brand-flame: #f25835;
+  --brand-flame-text: #c83e1f;
+
+  /* Paleta tierra / costeña editorial */
+  --earth-sand: #d3c296;
+  --earth-ochre: #d9af62;
+  --earth-terracotta: #8c5642;
+  --earth-cacao: #582b16;
+  --earth-olive: #9b9269;
+  --earth-olive-dark: #594507;
+  --earth-mist: #a6b3b9;
+
+  /* Alias semánticos --color-* para acceso directo desde CSS estándar */
+  --color-bg-primary: #f2f2f2;
+  --color-bg-surface: #ffffff;
+  --color-bg-editorial: #d9cdbf;
+  --color-bg-dark: #0d0d0d;
+  --color-bg-dark-elevated: #252126;
+  --color-text-primary: #0d0d0d;
+  --color-text-secondary: #595959;
+  --color-text-inverse: #f2f2f2;
+  --color-brand-ocean: #0367a6;
+  --color-brand-pacific: #659dbf;
+  --color-brand-flame: #f25835;
+  --color-brand-flame-text: #c83e1f;
+  --color-earth-sand: #d3c296;
+  --color-earth-ochre: #d9af62;
+  --color-earth-terracotta: #8c5642;
+  --color-earth-cacao: #582b16;
+  --color-earth-olive: #9b9269;
+  --color-earth-olive-dark: #594507;
+  --color-earth-mist: #a6b3b9;
+}
+
+/**
+ * Mapeo de tokens de diseño para utilidades de Tailwind CSS v4.
+ * Se referencian las variables base para evitar referencias circulares CSS.
+ */
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-editorial: var(--bg-editorial);
+  --color-bg-dark: var(--bg-dark);
+  --color-bg-dark-elevated: var(--bg-dark-elevated);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-inverse: var(--text-inverse);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-neutral: var(--border-neutral);
+
+  --color-brand-ocean: var(--brand-ocean);
+  --color-brand-pacific: var(--brand-pacific);
+  --color-brand-flame: var(--brand-flame);
+  --color-brand-flame-text: var(--brand-flame-text);
+
+  --color-earth-sand: var(--earth-sand);
+  --color-earth-ochre: var(--earth-ochre);
+  --color-earth-terracotta: var(--earth-terracotta);
+  --color-earth-cacao: var(--earth-cacao);
+  --color-earth-olive: var(--earth-olive);
+  --color-earth-olive-dark: var(--earth-olive-dark);
+  --color-earth-mist: var(--earth-mist);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Desplazamiento suave y margen superior para evitar que el header sticky tape anclas */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+/* Base tipográfica y cromática principal en modo claro minimalista */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Resaltado de selección de texto con Azul Océano oficial */
+::selection {
+  background-color: var(--brand-ocean);
+  color: #ffffff;
+}
+
+/* Indicador de foco accesible de alto contraste para navegación por teclado */
+:focus-visible {
+  outline: 2px solid var(--brand-ocean);
+  outline-offset: 2px;
+}
+
+/* Sobre el pie de página oscuro (#0D0D0D) se usa Azul Pacífico (#659DBF, 6.6:1) */
+footer :focus-visible {
+  outline-color: var(--brand-pacific);
+}
+
+/* Números tabulares en textos técnicos, precios, tallas y SKUs */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respeto estricto a usuarios con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

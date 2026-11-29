@@ -1,0 +1,49 @@
+name: CI — Verificación de Calidad y Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Principio de mínimo privilegio (OWASP CI/CD): solo lectura del repositorio.
+permissions:
+  contents: read
+
+# Cancela ejecuciones obsoletas en el mismo PR para ahorrar minutos de CI.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Tests y Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias limpias
+        run: npm ci
+
+      - name: Ejecutar ESLint
+        run: npm run lint
+
+      - name: Verificar tipos de TypeScript
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas unitarias (Vitest)
+        run: npm run test
+
+      - name: Compilar aplicación Next.js
+        run: npm run build

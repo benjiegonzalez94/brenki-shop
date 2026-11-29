@@ -1,0 +1,354 @@
+import Image from "next/image";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Compass,
+  CreditCard,
+  MessageCircle,
+  Truck,
+  UserCheck,
+} from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { BasicsShowcase } from "@/components/store/basics-showcase";
+import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
+import { buildWhatsAppUrl } from "@/lib/utils/currency";
+
+const VISION_WHATSAPP_URL = buildWhatsAppUrl(
+  "0979612674",
+  "Hola Brenki, quiero conocer los próximos drops y disponibilidad",
+);
+
+/**
+ * Ícono vectorial geométrico de Instagram para enlaces a @brenki.ec.
+ */
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+/** Pilares operativos y de marca que respaldan la experiencia Brenki Shop. */
+const BRAND_PILLARS = [
+  {
+    code: "01",
+    title: "Diseño en Manta, Ecuador",
+    description:
+      "Nacemos frente al Pacífico con una estética limpia y atemporal. Cada prenda lleva el sello Made in Ecuador con control de confección local.",
+    icon: Compass,
+  },
+  {
+    code: "02",
+    title: "Envíos a todo el Ecuador",
+    description:
+      "Despachamos desde Manabí hacia Costa, Sierra, Oriente y Galápagos con empaque protegido y número de guía rastreable.",
+    icon: Truck,
+  },
+  {
+    code: "03",
+    title: "Pagos seguros y flexibles",
+    description:
+      "Compra con confianza mediante PayPhone o Transferencia Bancaria en Ecuador con confirmación directa y comprobante claro.",
+    icon: CreditCard,
+  },
+  {
+    code: "04",
+    title: "Compras con perfil y seguimiento",
+    description:
+      "Una experiencia pensada para escalar: perfil de cliente, historial de pedidos, lista de favoritos y estado en tiempo real.",
+    icon: UserCheck,
+  },
+] as const;
+
+/**
+ * Página de portada editorial minimalista de Brenki Shop.
+ * Server Component puro que articula el hero split, la colección inicial
+ * Brenki Basics, la ficha técnica textil y la banda de visión de marca.
+ */
+export default function HomePage() {
+  return (
+    <div className="flex flex-col">
+      {/* 1. Hero split editorial */}
+      <section
+        id="inicio"
+        aria-labelledby="hero-heading"
+        className="border-b border-bg-dark/15 bg-bg-primary"
+      >
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+          {/* Columna de mensaje editorial y CTAs */}
+          <div className="space-y-7 lg:col-span-6">
+            <div className="inline-flex items-center gap-2.5 border border-bg-dark/20 bg-bg-surface px-3.5 py-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-brand-ocean"
+              />
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-text-primary">
+                DROP 01 · MADE IN ECUADOR
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              <h1
+                id="hero-heading"
+                className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-text-primary sm:text-5xl lg:text-6xl"
+              >
+                Streetwear oversize minimalista hecho en Manta.
+              </h1>
+
+              <p className="max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
+                Prendas esenciales pensadas para el día a día: caída amplia
+                estructurada, cuello reforzado y mezcla 80% algodón / 20%
+                poliéster con envíos seguros a todo el Ecuador.
+              </p>
+            </div>
+
+            {/* CTAs principales de alto contraste (>= 44px de altura táctil) */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#basics"
+                className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-7 py-3 text-sm font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+              >
+                <span>Explorar Basics</span>
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href="#identidad"
+                className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+              >
+                <span>Ver ficha técnica</span>
+              </a>
+            </div>
+
+            {/* Tira de especificaciones rápidas estilo etiqueta Brenki */}
+            <dl className="grid grid-cols-3 border border-bg-dark/20 bg-bg-surface">
+              <div className="border-r border-bg-dark/20 px-3.5 py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+                  Paleta inicial
+                </dt>
+                <dd className="mt-1 font-display text-base font-bold text-text-primary sm:text-lg">
+                  10 Colores
+                </dd>
+              </div>
+              <div className="border-r border-bg-dark/20 px-3.5 py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+                  Rango tallas
+                </dt>
+                <dd className="mt-1 font-mono text-base font-medium text-text-primary sm:text-lg">
+                  S — XL
+                </dd>
+              </div>
+              <div className="px-3.5 py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+                  Composición
+                </dt>
+                <dd className="mt-1 font-mono text-base font-medium text-text-primary sm:text-lg">
+                  80 / 20
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Columna de imagen principal optimizada en marco limpio */}
+          <div className="lg:col-span-6">
+            <figure className="border border-bg-dark bg-bg-surface">
+              <div className="relative overflow-hidden bg-bg-editorial/40">
+                <Image
+                  src="/brand/brenki-basics-hero.webp"
+                  alt="Colección Brenki Basics — Camisetas oversize de cuello reforzado en 10 tonos oficiales"
+                  width={1200}
+                  height={1006}
+                  preload
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-bg-dark px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary">
+                <span>BRENKI BASICS · OVERSIZE BÁSICA</span>
+                <span className="text-text-secondary">MANTA · EC</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Sección Colección Inicial — Brenki Basics */}
+      <section
+        id="basics"
+        aria-labelledby="basics-heading"
+        className="border-b border-bg-dark/15 bg-bg-primary py-16 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-2">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+                01 / COLECCIÓN INICIAL
+              </p>
+              <h2
+                id="basics-heading"
+                className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl"
+              >
+                Brenki Basics — Oversize Básica
+              </h2>
+            </div>
+
+            <p className="max-w-md text-sm leading-relaxed text-text-secondary">
+              Explora los 10 tonos oficiales de nuestro primer drop. Selecciona
+              color y talla para consultar disponibilidad inmediata.
+            </p>
+          </div>
+
+          <BasicsShowcase />
+        </div>
+      </section>
+
+      {/* 3. Sección Ficha Técnica & Raíces */}
+      <section
+        id="identidad"
+        aria-labelledby="identity-heading"
+        className="border-b border-bg-dark/15 bg-bg-surface py-16 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl space-y-2">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+              02 / FICHA TÉCNICA &amp; RAÍCES
+            </p>
+            <h2
+              id="identity-heading"
+              className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl"
+            >
+              Transparencia textil y orgullo ecuatoriano en cada etiqueta.
+            </h2>
+            <p className="text-sm leading-relaxed text-text-secondary sm:text-base">
+              Nuestra identidad digital nace directamente de la etiqueta física
+              de cada prenda Brenki: información clara, cuidado preciso y origen
+              auténtico.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Etiqueta oficial Brenki */}
+            <div className="space-y-4 lg:col-span-6">
+              <BrenkiCareLabel selectedSize="M" tone="light" />
+              <p className="font-mono text-xs leading-relaxed text-text-secondary">
+                Especificación oficial de la línea Brenki Basics. Seguir estas
+                instrucciones preserva el gramaje, el color y la firmeza del
+                cuello reforzado.
+              </p>
+            </div>
+
+            {/* Pilares de marca en cuadrícula editorial */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+              {BRAND_PILLARS.map((pillar) => {
+                const IconComponent = pillar.icon;
+                return (
+                  <article
+                    key={pillar.code}
+                    className="flex flex-col justify-between gap-4 border border-bg-dark/20 bg-bg-primary p-5 transition-colors hover:border-bg-dark"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-medium tracking-[0.16em] text-brand-ocean">
+                        {pillar.code}
+                      </span>
+                      <IconComponent
+                        className="h-5 w-5 text-text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h3 className="font-display text-lg font-bold tracking-tight text-text-primary">
+                        {pillar.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-text-secondary">
+                        {pillar.description}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Banda editorial arena (#D9CDBF) — Visión de tienda y contacto directo */}
+      <section
+        id="vision"
+        aria-labelledby="vision-heading"
+        className="bg-bg-editorial py-16 text-text-primary sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 border border-bg-dark bg-bg-editorial p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
+            <div className="space-y-4 lg:col-span-8">
+              <div className="flex items-center gap-3">
+                <BrandLogo
+                  variant="round"
+                  tone="dark"
+                  decorative
+                  sizes="40px"
+                  className="h-10 w-10"
+                />
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-text-primary">
+                  03 / VISIÓN BRENKI SHOP
+                </p>
+              </div>
+
+              <h2
+                id="vision-heading"
+                className="font-display text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl"
+              >
+                Camisetas oversize hoy. Ropa urbana y accesorios curados mañana.
+              </h2>
+
+              <p className="max-w-2xl text-sm leading-relaxed text-bg-dark-elevated sm:text-base">
+                Brenki nace con nuestros básicos oversize hechos en Manta, pero
+                construimos esta tienda para evolucionar contigo: próximamente
+                sumaremos nuevas cápsulas de ropa, accesorios y piezas
+                seleccionadas de marcas afines, todo en un solo lugar.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 lg:col-span-4">
+              <a
+                href={VISION_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-6 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Hablar por WhatsApp</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href="https://instagram.com/brenki.ec"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-bg-surface/65 px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+              >
+                <InstagramIcon className="h-4 w-4" />
+                <span>Seguir a @brenki.ec</span>
+              </a>
+
+              <p className="text-center font-mono text-[11px] uppercase tracking-[0.14em] text-bg-dark-elevated">
+                WhatsApp oficial: 0979612674 · Manta, EC
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
