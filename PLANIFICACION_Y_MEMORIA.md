@@ -9,12 +9,13 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Proyecto** | Brenki Shop — E-commerce minimalista adaptativo (Manta, Ecuador) |
-| **Fase Actual** | **Fase 0 — Cimientos locales completados y auditados** → Pendiente conectar cuentas externas (Supabase MCP + GitHub + Vercel) para iniciar **Fase 1** |
+| **Fase Actual** | **Fase 0 — GitHub + Vercel CI/CD activos en `main`** → Pendiente definir cuenta/slot de Supabase + configurar `SUPABASE_ACCESS_TOKEN` para iniciar **Fase 1** |
 | **Última Actualización** | 2026-11-29 |
 | **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
-| **Estado MCP Supabase** | Servidor instalado, **pendiente autenticar** (`SUPABASE_ACCESS_TOKEN` requerido para crear proyecto `brenki-shop`) |
-| **Estado Plugin / MCP Vercel** | Instalado y autenticado como `benjiegonzalez94` (GitHub conectado), **pendiente aprobar acceso al team `ben-tic`** (`authorize_team_access`) |
-| **Próximo Hito** | Autorizar acceso a Vercel team `ben-tic`, configurar `SUPABASE_ACCESS_TOKEN`, subir `main` a GitHub, vincular proyecto Vercel y crear proyecto Supabase `brenki-shop` (Fase 1) |
+| **Repositorio GitHub** | `https://github.com/benjiegonzalez94/brenki-shop` (rama `main` conectada y sincronizada) |
+| **Proyecto Vercel** | `brenki-shop` (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`, team `ben-tic` / `team_9WXcxsflsw71DCUekaUMUBVU`) · Producción: `https://brenki-shop.vercel.app` |
+| **Estado MCP Supabase** | Pendiente resolver límite de 2 BD en plan gratuito de Supabase + configurar `SUPABASE_ACCESS_TOKEN` |
+| **Próximo Hito** | Elegir opción para Supabase (cuenta dedicada Brenki / pausar 1 BD existente / schema dedicado) → conectar Supabase MCP → ejecutar **Fase 1 (Tablas, RLS, Storage y Seed)** |
 
 ### Protocolo de Ahorro de Tokens para Agentes
 1. **Inicio de sesión**: Leer únicamente la **Sección 0**, la **Sección 10 (Checklist de la fase activa)** y la **Sección 12 (Bitácora reciente)** antes de actuar.
@@ -362,7 +363,7 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 - [x] Confirmar decisiones de la Sección 11 (Supabase nuevo, Vercel+GitHub, PayPhone+Transferencia, comentarios en español, plan gratuito).
 - [ ] Configurar autenticación del servidor MCP de **Supabase** (`SUPABASE_ACCESS_TOKEN`) y crear proyecto `brenki-shop`.
 - [x] Inicializar repositorio Git local en `main` con `.gitignore` seguro (incluyendo `.env*`, permitiendo `!.env.example`) y `.vercelignore`.
-- [ ] Subir rama `main` al repositorio remoto en GitHub (`benjiegonzalez94/brenki-shop`) y vincular a **Vercel** para despliegue automático en `main` y Preview Deployments en PRs.
+- [x] Subir rama `main` al repositorio remoto en GitHub (`benjiegonzalez94/brenki-shop`) y vincular a **Vercel** (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`) para despliegue automático en `main` y Preview Deployments en PRs.
 - [x] Inicializar proyecto Next.js `16.4.6` (App Router + TypeScript strict + Tailwind v4 + Supabase SSR + Zod + Vitest + cabeceras OWASP + `src/proxy.ts` + portada editorial Brenki).
 - [x] Optimizar logos de `Negro/`, `Blanco/` y `Publicidad/` en `public/brand/` + generar favicons (`src/app/icon.png`, `src/app/apple-icon.png`).
 - [x] Configurar GitHub Actions (`.github/workflows/ci.yml`) con lint, typecheck (`next typegen && tsc --noEmit`), tests Vitest y build.
@@ -431,4 +432,5 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 | Fecha | Fase | Resumen de Avances | Artefactos / Cambios | Decisiones / Notas Clave |
 | :--- | :--- | :--- | :--- | :--- |
 | 2026-11-29 | Planificación | Inspección completa de 23 archivos de identidad (`Blanco/`, `Negro/`, `Identidad/`, `Etiquetas Brenki Nuevas/`, `Publicidad/`), verificación de entorno local (Node v24, Git) y estado de Supabase MCP. Creación del plan maestro y memoria viva. | `PLANIFICACION_Y_MEMORIA.md` | Paleta completa extraída con ajuste AA (`#595959` para texto secundario); Supabase MCP requiere configurar `SUPABASE_ACCESS_TOKEN`; primer producto real identificado (*Oversize Básica*, 10 colores, S–XL). |
-| 2026-11-29 | Fase 0 (Local + Auditoría) | Scaffold Next.js 16.4.6 + Tailwind v4 + optimización de logos (`public/brand/*.webp` + favicons) + equipo multi-agente (`backend-builder`, `ui-builder`, `security-qa`). Implementados headers OWASP/CSP, `src/proxy.ts` Next.js 16, helpers USD centavos/WhatsApp, CI GitHub Actions y portada minimalista Brenki con `<BrenkiCareLabel />` y 10 swatches WCAG AA. | `next.config.ts`, `src/proxy.ts`, `src/lib/*`, `src/components/*`, `src/app/*`, `.github/workflows/ci.yml`, `scripts/optimize-brand-assets.mjs`, `public/brand/*` | Auditoría `security-qa` corrigió Open Redirect (`/\evil.com`), cache poisoning en `@supabase/ssr`, `next typegen` en CI y contraste AA en Café/Olivo/Arena. Verificado: `lint` PASS, `typecheck` PASS, `test` 28/28 PASS, `build` PASS. Git local inicializado en `main`. Pendiente autorizar Vercel team `ben-tic`, `SUPABASE_ACCESS_TOKEN` y remote GitHub. |
+| 2026-11-29 | Fase 0 (Local + Auditoría) | Scaffold Next.js 16.4.6 + Tailwind v4 + optimización de logos (`public/brand/*.webp` + favicons) + equipo multi-agente (`backend-builder`, `ui-builder`, `security-qa`). Implementados headers OWASP/CSP, `src/proxy.ts` Next.js 16, helpers USD centavos/WhatsApp, CI GitHub Actions y portada minimalista Brenki con `<BrenkiCareLabel />` y 10 swatches WCAG AA. | `next.config.ts`, `src/proxy.ts`, `src/lib/*`, `src/components/*`, `src/app/*`, `.github/workflows/ci.yml`, `scripts/optimize-brand-assets.mjs`, `public/brand/*` | Auditoría `security-qa` corrigió Open Redirect (`/\evil.com`), cache poisoning en `@supabase/ssr`, `next typegen` en CI y contraste AA en Café/Olivo/Arena. Verificado: `lint` PASS, `typecheck` PASS, `test` 28/28 PASS, `build` PASS. Git local inicializado en `main`. |
+| 2026-11-29 | Fase 0 (CI/CD Live) | Rama `main` subida a GitHub (`benjiegonzalez94/brenki-shop`), proyecto creado en Vercel (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`) y primer despliegue en producción **READY** en `https://brenki-shop.vercel.app`. | `PLANIFICACION_Y_MEMORIA.md`, GitHub `main`, Vercel production (`NEXT_PUBLIC_APP_URL`) | Despliegue automático `main` → producción operativo (37s). Pendiente elegir estrategia para Supabase (cuenta gratuita actual ya tiene 2/2 BD activas) y configurar `SUPABASE_ACCESS_TOKEN`. |
