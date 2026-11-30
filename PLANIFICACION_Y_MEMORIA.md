@@ -9,13 +9,13 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Proyecto** | Brenki Shop — E-commerce minimalista adaptativo (Manta, Ecuador) |
-| **Fase Actual** | **Fase 0 — GitHub + Vercel CI/CD activos en `main`** → Pendiente definir cuenta/slot de Supabase + configurar `SUPABASE_ACCESS_TOKEN` para iniciar **Fase 1** |
+| **Fase Actual** | **Fases 0 y 1 completadas al 100% en producción** → Listo para iniciar **Fase 2 (Storefront Público: `/tienda` y `/producto/[slug]`)** |
 | **Última Actualización** | 2026-11-29 |
 | **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
 | **Repositorio GitHub** | `https://github.com/benjiegonzalez94/brenki-shop` (rama `main` conectada y sincronizada) |
 | **Proyecto Vercel** | `brenki-shop` (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`, team `ben-tic` / `team_9WXcxsflsw71DCUekaUMUBVU`) · Producción: `https://brenki-shop.vercel.app` |
-| **Estado MCP Supabase** | Token actualizado en `~/.gemini/config/mcp_config.json`; **pendiente clic en Refresh del servidor MCP `supabase`** para aplicar migraciones de Fase 1 ya listas |
-| **Próximo Hito** | Recargar servidor MCP `supabase` → aplicar `20261129000001_initial_schema_and_rls.sql` + `20261129000002_storage_and_seed.sql` → `get_advisors` → `generate_typescript_types` → inyectar env vars en Vercel |
+| **Proyecto Supabase (MCP Activo)** | `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, org `Brenki Shop` / `rigaugtpkuoklnulgqll`, `us-east-1`, PostgreSQL `17.12`) · URL y Publishable Key sincronizadas en Vercel y `.env.local` |
+| **Próximo Hito** | Ejecutar **Fase 2**: Catálogo dinámico `/tienda` conectado a Supabase + filtros combinables + página `/producto/[slug]` con variantes reales y guía de tallas |
 
 ### Protocolo de Ahorro de Tokens para Agentes
 1. **Inicio de sesión**: Leer únicamente la **Sección 0**, la **Sección 10 (Checklist de la fase activa)** y la **Sección 12 (Bitácora reciente)** antes de actuar.
@@ -361,22 +361,22 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 
 ### Fase 0 — Preparación, Entorno, MCP y CI/CD
 - [x] Confirmar decisiones de la Sección 11 (Supabase nuevo, Vercel+GitHub, PayPhone+Transferencia, comentarios en español, plan gratuito).
-- [ ] Configurar autenticación del servidor MCP de **Supabase** (`SUPABASE_ACCESS_TOKEN`) y crear proyecto `brenki-shop`.
+- [x] Configurar autenticación del servidor MCP de **Supabase** (`SUPABASE_ACCESS_TOKEN`) y conectar proyecto `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, `us-east-1`).
 - [x] Inicializar repositorio Git local en `main` con `.gitignore` seguro (incluyendo `.env*`, permitiendo `!.env.example`) y `.vercelignore`.
 - [x] Subir rama `main` al repositorio remoto en GitHub (`benjiegonzalez94/brenki-shop`) y vincular a **Vercel** (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`) para despliegue automático en `main` y Preview Deployments en PRs.
 - [x] Inicializar proyecto Next.js `16.4.6` (App Router + TypeScript strict + Tailwind v4 + Supabase SSR + Zod + Vitest + cabeceras OWASP + `src/proxy.ts` + portada editorial Brenki).
 - [x] Optimizar logos de `Negro/`, `Blanco/` y `Publicidad/` en `public/brand/` + generar favicons (`src/app/icon.png`, `src/app/apple-icon.png`).
 - [x] Configurar GitHub Actions (`.github/workflows/ci.yml`) con lint, typecheck (`next typegen && tsc --noEmit`), tests Vitest y build.
-- [x] Auditoría integral del equipo (`security-qa`): 5 hallazgos ALTO y 8 MEDIO corregidos; `lint`, `typecheck`, `test` (28/28) y `build` en verde.
+- [x] Auditoría integral del equipo (`security-qa`): 5 hallazgos ALTO y 8 MEDIO corregidos; `lint`, `typecheck`, `test` y `build` en verde.
 
 ### Fase 1 — Base de Datos, Seguridad RLS y Seed Inicial (vía Supabase MCP)
-- [ ] Aplicar migración base de esquema (`profiles`, `addresses`, `brands`, `categories`, `products`, `product_variants`, `product_images`, `favorites`, `cart_items`, `promotions`, `orders`, `order_items`, `inventory_logs`, `store_settings`, `audit_logs`).
-- [ ] Implementar triggers (`handle_new_user`, `updated_at`, `prevent_role_self_escalation`) y RPCs atómicas (`create_order_atomic`, `cancel_order_and_restore_stock`).
-- [ ] Aplicar políticas RLS estrictas en el 100% de las tablas + función `is_admin()`.
-- [ ] Crear buckets de Supabase Storage (`product-images` público lectura / admin escritura; `payment-proofs` privado con políticas por dueño/admin).
-- [ ] Ejecutar `get_advisors` (`security` y `performance`) en Supabase MCP y resolver el 100% de alertas.
-- [ ] Generar `src/types/database.types.ts` mediante MCP.
-- [ ] Cargar seed inicial: marca `Brenki`, categoría `Camisetas Oversize`, producto `Oversize Básica` (10 colores × 4 tallas) y `store_settings` base para Manta/Ecuador.
+- [x] Aplicar migración base de esquema (`profiles`, `addresses`, `brands`, `categories`, `products`, `product_variants`, `product_images`, `favorites`, `cart_items`, `promotions`, `orders`, `order_items`, `inventory_logs`, `store_settings`, `audit_logs`).
+- [x] Implementar triggers (`handle_new_user`, `set_updated_at`, `normalize_promotion_fields`, `prevent_profile_privilege_escalation`) y RPCs atómicas (`create_order_atomic`, `cancel_order_and_restore_stock`, `adjust_variant_stock`).
+- [x] Aplicar políticas RLS estrictas en el 100% de las 15 tablas + endurecimiento de privilegios `EXECUTE` (`20261129000003_harden_definer_privileges.sql`).
+- [x] Crear buckets de Supabase Storage (`product-images` público lectura / admin escritura; `payment-proofs` privado con políticas por dueño/admin).
+- [x] Ejecutar `get_issues` (`security`, `performance` y `health`) en Supabase MCP y resolver alertas de exposición anónima (`0028` = 0, `function_search_path_mutable` = 0, `auth_rls_initplan` = 0, `multiple_permissive_policies` = 0, `unindexed_foreign_keys` = 0).
+- [x] Generar `src/types/database.types.ts` mediante MCP y tipar `createBrowserClient<Database>` / `createServerClient<Database>`.
+- [x] Cargar seed inicial en Supabase: marca `Brenki`, 3 categorías, producto `Camiseta Oversize Básica Brenki` (40 variantes, 400 unidades en stock, 40 asientos en `inventory_logs`) y 4 `store_settings` para Manta/Ecuador.
 
 ### Fase 2 — Sistema de Diseño Brenki y Storefront Público
 - [ ] Configurar tokens de color, fuentes (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`) y utilidades de accesibilidad.
@@ -435,3 +435,4 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 | 2026-11-29 | Fase 0 (Local + Auditoría) | Scaffold Next.js 16.4.6 + Tailwind v4 + optimización de logos (`public/brand/*.webp` + favicons) + equipo multi-agente (`backend-builder`, `ui-builder`, `security-qa`). Implementados headers OWASP/CSP, `src/proxy.ts` Next.js 16, helpers USD centavos/WhatsApp, CI GitHub Actions y portada minimalista Brenki con `<BrenkiCareLabel />` y 10 swatches WCAG AA. | `next.config.ts`, `src/proxy.ts`, `src/lib/*`, `src/components/*`, `src/app/*`, `.github/workflows/ci.yml`, `scripts/optimize-brand-assets.mjs`, `public/brand/*` | Auditoría `security-qa` corrigió Open Redirect (`/\evil.com`), cache poisoning en `@supabase/ssr`, `next typegen` en CI y contraste AA en Café/Olivo/Arena. Verificado: `lint` PASS, `typecheck` PASS, `test` 28/28 PASS, `build` PASS. Git local inicializado en `main`. |
 | 2026-11-29 | Fase 0 (CI/CD Live) | Rama `main` subida a GitHub (`benjiegonzalez94/brenki-shop`), proyecto creado en Vercel (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`) y primer despliegue en producción **READY** en `https://brenki-shop.vercel.app`. | `PLANIFICACION_Y_MEMORIA.md`, GitHub `main`, Vercel production (`NEXT_PUBLIC_APP_URL`) | Despliegue automático `main` → producción operativo (37s). Pendiente elegir estrategia para Supabase (cuenta gratuita actual ya tiene 2/2 BD activas) y configurar `SUPABASE_ACCESS_TOKEN`. |
 | 2026-11-29 | Fase 1 (SQL preparado y auditado) | Token de la cuenta dedicada `Brenki Shop` guardado en `~/.gemini/config/mcp_config.json`. Creadas y auditadas las 2 migraciones SQL completas de Fase 1 (15 tablas, 21 índices, 8 funciones `SET search_path = ''`, 64 políticas RLS, 2 buckets y seed de 40 variantes de *Brenki Basics*) + suite `domain-sql-alignment.test.ts` (34/34 tests PASS). | `supabase/migrations/20261129000001_initial_schema_and_rls.sql`, `supabase/migrations/20261129000002_storage_and_seed.sql`, `src/types/domain.ts`, `src/types/domain-sql-alignment.test.ts` | Auditoría pentester `security-qa` aprobó en verde (cero alertas `0025_public_bucket_allows_listing`, `REVOKE ALL` en funciones y bloqueo anti-doble-clic). Pendiente Refresh del servidor MCP `supabase` para aplicar en la nube. |
+| 2026-11-29 | Fase 1 (Aplicada en Supabase + Vercel) | MCP de Supabase conectado a `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, `us-east-1`, PG 17). Aplicadas 3 migraciones (`initial_schema_and_rls`, `storage_and_seed`, `harden_definer_privileges`), verificado 15/15 tablas con RLS, 40 variantes seed, `get_issues` limpio de exposición anónima, autogenerado `src/types/database.types.ts` y sincronizadas `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y `.env.local`. | `supabase/migrations/20261129000003_harden_definer_privileges.sql`, `src/types/database.types.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, Vercel Env Vars | Fases 0 y 1 cerradas al 100%. Siguiente paso: Fase 2 (Storefront público conectado a Supabase). |

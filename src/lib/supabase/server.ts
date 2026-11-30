@@ -2,9 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { getPublicEnv } from "@/lib/env";
+import type { Database } from "@/types/database.types";
 
 /**
- * Crea un cliente de Supabase aislado por petición para Server Components,
+ * Crea un cliente tipado de Supabase aislado por petición para Server Components,
  * Server Actions y Route Handlers usando la API asíncrona `cookies()` de Next.js 16.
  * Nunca reutilizar una misma instancia entre peticiones para evitar fuga de sesiones.
  */
@@ -13,7 +14,7 @@ export async function createClient() {
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } =
     getPublicEnv();
 
-  return createServerClient(
+  return createServerClient<Database>(
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
