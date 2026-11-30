@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, MessageCircle, Ruler, Shield } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check, MessageCircle, Ruler, Shield } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import type { GarmentSize } from "@/components/store/brenki-care-label";
 import { cn } from "@/lib/utils/cn";
@@ -396,12 +397,13 @@ export function BasicsShowcase() {
               </span>
             </a>
 
-            <a
-              href="#identidad"
-              className="inline-flex min-h-12 items-center justify-center border border-bg-dark px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+            <Link
+              href="/producto/camiseta-oversize-basica-brenki"
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-bg-dark px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
             >
-              Ver cuidado textil
-            </a>
+              <span>Ver ficha e inventario</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <p className="font-mono text-[11px] text-text-secondary">

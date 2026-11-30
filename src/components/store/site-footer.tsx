@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { InstagramIcon } from "@/components/shared/instagram-icon";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
 
 const FOOTER_WHATSAPP_URL = buildWhatsAppUrl(
@@ -9,32 +10,9 @@ const FOOTER_WHATSAPP_URL = buildWhatsAppUrl(
 );
 
 /**
- * Ícono vectorial geométrico de Instagram con trazo coherente con Lucide.
- * Lucide v1+ removió logotipos de marcas comerciales del paquete principal.
- */
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
-
-/**
  * Pie de página global de Brenki Shop sobre fondo negro profundo (#0D0D0D).
- * Reúne la identidad de marca, canales oficiales, métodos de pago en Ecuador
- * y aviso legal de protección de datos (LOPDP Ecuador).
+ * Reúne la identidad de marca, acceso directo al catálogo, canales oficiales,
+ * métodos de pago en Ecuador y aviso legal de protección de datos (LOPDP Ecuador).
  */
 export function SiteFooter() {
   return (
@@ -90,18 +68,18 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-1 text-sm text-text-inverse/80">
               <li>
                 <Link
-                  href="/#inicio"
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
+                  href="/tienda"
+                  className="inline-flex min-h-11 items-center font-medium text-text-inverse transition-colors hover:text-brand-pacific"
                 >
-                  Inicio
+                  Tienda oficial
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#basics"
+                  href="/producto/camiseta-oversize-basica-brenki"
                   className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
                 >
-                  Brenki Basics
+                  Oversize Básica
                 </Link>
               </li>
               <li>

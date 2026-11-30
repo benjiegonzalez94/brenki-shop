@@ -9,13 +9,13 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Proyecto** | Brenki Shop — E-commerce minimalista adaptativo (Manta, Ecuador) |
-| **Fase Actual** | **Fases 0 y 1 completadas al 100% en producción** → Listo para iniciar **Fase 2 (Storefront Público: `/tienda` y `/producto/[slug]`)** |
+| **Fase Actual** | **Fases 0, 1 y 2 completadas al 100% en producción** → Listo para iniciar **Fase 3 (Auth SSR, Perfiles `/cuenta`, Direcciones Ecuador, Favoritos y Carrito Persistente)** |
 | **Última Actualización** | 2026-11-29 |
-| **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
+| **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, PPR, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` (57 tests) · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
 | **Repositorio GitHub** | `https://github.com/benjiegonzalez94/brenki-shop` (rama `main` conectada y sincronizada) |
 | **Proyecto Vercel** | `brenki-shop` (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`, team `ben-tic` / `team_9WXcxsflsw71DCUekaUMUBVU`) · Producción: `https://brenki-shop.vercel.app` |
 | **Proyecto Supabase (MCP Activo)** | `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, org `Brenki Shop` / `rigaugtpkuoklnulgqll`, `us-east-1`, PostgreSQL `17.12`) · URL y Publishable Key sincronizadas en Vercel y `.env.local` |
-| **Próximo Hito** | Ejecutar **Fase 2**: Catálogo dinámico `/tienda` conectado a Supabase + filtros combinables + página `/producto/[slug]` con variantes reales y guía de tallas |
+| **Próximo Hito** | Ejecutar **Fase 3**: Autenticación (`/login`, `/registro`, `/recuperar-clave`), Carrito híbrido (`localStorage` ↔ Supabase `cart_items` + `CartDrawer`), Favoritos sincronizados y Perfil `/cuenta` con libreta de direcciones Ecuador |
 
 ### Protocolo de Ahorro de Tokens para Agentes
 1. **Inicio de sesión**: Leer únicamente la **Sección 0**, la **Sección 10 (Checklist de la fase activa)** y la **Sección 12 (Bitácora reciente)** antes de actuar.
@@ -379,11 +379,11 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 - [x] Cargar seed inicial en Supabase: marca `Brenki`, 3 categorías, producto `Camiseta Oversize Básica Brenki` (40 variantes, 400 unidades en stock, 40 asientos en `inventory_logs`) y 4 `store_settings` para Manta/Ecuador.
 
 ### Fase 2 — Sistema de Diseño Brenki y Storefront Público
-- [ ] Configurar tokens de color, fuentes (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`) y utilidades de accesibilidad.
-- [ ] Construir layout adaptativo (barra de anuncios, Navbar con logo adaptativo, menú móvil accesible, Footer oscuro con identidad y WhatsApp `@brenki.ec`).
-- [ ] Construir Home editorial minimalista.
-- [ ] Construir catálogo `/tienda` con búsqueda y filtros combinables (categoría, marca, color, talla, precio, stock).
-- [ ] Construir página de producto `/producto/[slug]` con galería táctil, selector de variantes en tiempo real y **Ficha Técnica estilo Etiqueta Brenki**.
+- [x] Configurar tokens de color, fuentes (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`) y utilidades matemáticas de luminancia WCAG 2.1 AA (`color-swatch-utils.ts`).
+- [x] Construir layout adaptativo (barra de anuncios, Navbar con enlace a `/tienda` y menú móvil accesible en 320px, Footer oscuro con identidad y WhatsApp `@brenki.ec`).
+- [x] Construir Home editorial minimalista con sección de **Destacados en Tienda** conectada a Supabase (`<Suspense>` + `'use cache'`).
+- [x] Construir catálogo `/tienda` con búsqueda sin tildes y filtros combinables (categoría, marca, color, talla, precio, stock y ordenamiento) + drawer modal accesible en móvil.
+- [x] Construir página de producto `/producto/[slug]` con galería táctil, selector de variantes en tiempo real (`Color × Talla`, SKU, stock), tabla de medidas oversize en cm y **Ficha Técnica estilo Etiqueta Brenki**.
 
 ### Fase 3 — Autenticación, Perfiles de Cliente, Favoritos y Carrito Persistente
 - [ ] Implementar Auth SSR (`/login`, `/registro`, `/recuperar-clave`, middleware de sesión).
@@ -436,3 +436,4 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 | 2026-11-29 | Fase 0 (CI/CD Live) | Rama `main` subida a GitHub (`benjiegonzalez94/brenki-shop`), proyecto creado en Vercel (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`) y primer despliegue en producción **READY** en `https://brenki-shop.vercel.app`. | `PLANIFICACION_Y_MEMORIA.md`, GitHub `main`, Vercel production (`NEXT_PUBLIC_APP_URL`) | Despliegue automático `main` → producción operativo (37s). Pendiente elegir estrategia para Supabase (cuenta gratuita actual ya tiene 2/2 BD activas) y configurar `SUPABASE_ACCESS_TOKEN`. |
 | 2026-11-29 | Fase 1 (SQL preparado y auditado) | Token de la cuenta dedicada `Brenki Shop` guardado en `~/.gemini/config/mcp_config.json`. Creadas y auditadas las 2 migraciones SQL completas de Fase 1 (15 tablas, 21 índices, 8 funciones `SET search_path = ''`, 64 políticas RLS, 2 buckets y seed de 40 variantes de *Brenki Basics*) + suite `domain-sql-alignment.test.ts` (34/34 tests PASS). | `supabase/migrations/20261129000001_initial_schema_and_rls.sql`, `supabase/migrations/20261129000002_storage_and_seed.sql`, `src/types/domain.ts`, `src/types/domain-sql-alignment.test.ts` | Auditoría pentester `security-qa` aprobó en verde (cero alertas `0025_public_bucket_allows_listing`, `REVOKE ALL` en funciones y bloqueo anti-doble-clic). Pendiente Refresh del servidor MCP `supabase` para aplicar en la nube. |
 | 2026-11-29 | Fase 1 (Aplicada en Supabase + Vercel) | MCP de Supabase conectado a `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, `us-east-1`, PG 17). Aplicadas 3 migraciones (`initial_schema_and_rls`, `storage_and_seed`, `harden_definer_privileges`), verificado 15/15 tablas con RLS, 40 variantes seed, `get_issues` limpio de exposición anónima, autogenerado `src/types/database.types.ts` y sincronizadas `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y `.env.local`. | `supabase/migrations/20261129000003_harden_definer_privileges.sql`, `src/types/database.types.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, Vercel Env Vars | Fases 0 y 1 cerradas al 100%. Siguiente paso: Fase 2 (Storefront público conectado a Supabase). |
+| 2026-11-29 | Fase 2 (Storefront Público en Vivo) | Implementado catálogo dinámico `/tienda` y detalle `/producto/[slug]` con Next.js 16 Cache Components (`'use cache'` + PPR `<Suspense>`), cliente público stateless (`src/lib/supabase/public.ts`), motor de filtros/facetas (`src/lib/catalog/*`), guía de medidas oversize en cm, validación de orígenes de imagen Supabase y luminancia matemática WCAG 2.1 AA. | `src/types/catalog.ts`, `src/lib/supabase/public.ts`, `src/lib/catalog/*`, `src/components/store/*`, `src/app/tienda/page.tsx`, `src/app/producto/[slug]/*` | Auditado por `security-qa`: 7 suites / 57 tests PASS, `lint` PASS, `typecheck` PASS, `build` PASS (con y sin env vars para CI). Desplegado automáticamente a `https://brenki-shop.vercel.app`. |

@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
-  ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   Compass,
   CreditCard,
@@ -9,36 +11,18 @@ import {
   UserCheck,
 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { InstagramIcon } from "@/components/shared/instagram-icon";
 import { BasicsShowcase } from "@/components/store/basics-showcase";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
+import { FeaturedProductsSkeleton } from "@/components/store/catalog-skeleton";
+import { ProductCard } from "@/components/store/product-card";
+import { getFeaturedProducts } from "@/lib/catalog/queries";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
 
 const VISION_WHATSAPP_URL = buildWhatsAppUrl(
   "0979612674",
   "Hola Brenki, quiero conocer los próximos drops y disponibilidad",
 );
-
-/**
- * Ícono vectorial geométrico de Instagram para enlaces a @brenki.ec.
- */
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
 
 /** Pilares operativos y de marca que respaldan la experiencia Brenki Shop. */
 const BRAND_PILLARS = [
@@ -73,9 +57,48 @@ const BRAND_PILLARS = [
 ] as const;
 
 /**
+ * Subcomponente servidor envuelto en `<Suspense>` que consulta los productos destacados
+ * en tiempo real desde Supabase sin bloquear la prerenderización del App Shell de inicio.
+ */
+async function FeaturedStoreProducts() {
+  const featuredProducts = await getFeaturedProducts(4);
+
+  if (featuredProducts.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-between gap-4 border border-bg-dark/20 bg-bg-primary p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+        <div className="space-y-1">
+          <p className="font-display text-lg font-bold text-text-primary">
+            Catálogo oficial Brenki Shop activo
+          </p>
+          <p className="text-sm text-text-secondary">
+            Explora todas las tallas y colores disponibles directamente en
+            nuestra tienda en línea.
+          </p>
+        </div>
+        <Link
+          href="/tienda"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-bg-dark px-6 py-2.5 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+        >
+          <span>Ir al catálogo</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredProducts.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
+}
+
+/**
  * Página de portada editorial minimalista de Brenki Shop.
- * Server Component puro que articula el hero split, la colección inicial
- * Brenki Basics, la ficha técnica textil y la banda de visión de marca.
+ * Articula el Hero conectado a `/tienda`, la vitrina de Destacados en vivo desde Supabase,
+ * el explorador cromático Brenki Basics, la ficha técnica textil y la visión de marca.
  */
 export default function HomePage() {
   return (
@@ -87,7 +110,7 @@ export default function HomePage() {
         className="border-b border-bg-dark/15 bg-bg-primary"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
-          {/* Columna de mensaje editorial y CTAs */}
+          {/* Columna de mensaje editorial y CTAs hacia Tienda y Producto insignia */}
           <div className="space-y-7 lg:col-span-6">
             <div className="inline-flex items-center gap-2.5 border border-bg-dark/20 bg-bg-surface px-3.5 py-1.5">
               <span
@@ -115,21 +138,22 @@ export default function HomePage() {
             </div>
 
             {/* CTAs principales de alto contraste (>= 44px de altura táctil) */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href="#basics"
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                href="/tienda"
                 className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-7 py-3 text-sm font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated"
               >
-                <span>Explorar Basics</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+                <span>Explorar Tienda</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
 
-              <a
-                href="#identidad"
-                className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+              <Link
+                href="/producto/camiseta-oversize-basica-brenki"
+                className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-6 py-3 text-sm font-semibold tracking-wide text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
               >
-                <span>Ver ficha técnica</span>
-              </a>
+                <span>Ver Camiseta Oversize Básica</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
 
             {/* Tira de especificaciones rápidas estilo etiqueta Brenki */}
@@ -184,7 +208,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Sección Colección Inicial — Brenki Basics */}
+      {/* 2. Sección Destacados en Tienda conectada al catálogo real de Supabase */}
+      <section
+        id="destacados"
+        aria-labelledby="featured-store-heading"
+        className="border-b border-bg-dark/15 bg-bg-surface py-16 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-2">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+                01 / CATÁLOGO EN VIVO
+              </p>
+              <h2
+                id="featured-store-heading"
+                className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl"
+              >
+                Destacados en Tienda
+              </h2>
+            </div>
+
+            <Link
+              href="/tienda"
+              className="inline-flex min-h-11 items-center gap-2 self-start border border-bg-dark bg-bg-primary px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse md:self-auto"
+            >
+              <span>Ver todo el catálogo</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <Suspense fallback={<FeaturedProductsSkeleton />}>
+            <FeaturedStoreProducts />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* 3. Sección Colección Inicial — Explorador cromático Brenki Basics */}
       <section
         id="basics"
         aria-labelledby="basics-heading"
@@ -194,7 +253,7 @@ export default function HomePage() {
           <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div className="space-y-2">
               <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-                01 / COLECCIÓN INICIAL
+                02 / PALETA OFICIAL 10 COLORES
               </p>
               <h2
                 id="basics-heading"
@@ -205,8 +264,8 @@ export default function HomePage() {
             </div>
 
             <p className="max-w-md text-sm leading-relaxed text-text-secondary">
-              Explora los 10 tonos oficiales de nuestro primer drop. Selecciona
-              color y talla para consultar disponibilidad inmediata.
+              Previsualiza al instante los 10 tonos oficiales de nuestro primer
+              drop o abre la ficha completa con inventario en tiempo real.
             </p>
           </div>
 
@@ -214,7 +273,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Sección Ficha Técnica & Raíces */}
+      {/* 4. Sección Ficha Técnica & Raíces */}
       <section
         id="identidad"
         aria-labelledby="identity-heading"
@@ -223,7 +282,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl space-y-2">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-              02 / FICHA TÉCNICA &amp; RAÍCES
+              03 / FICHA TÉCNICA &amp; RAÍCES
             </p>
             <h2
               id="identity-heading"
@@ -283,7 +342,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Banda editorial arena (#D9CDBF) — Visión de tienda y contacto directo */}
+      {/* 5. Banda editorial arena (#D9CDBF) — Visión de tienda y contacto directo */}
       <section
         id="vision"
         aria-labelledby="vision-heading"
@@ -301,7 +360,7 @@ export default function HomePage() {
                   className="h-10 w-10"
                 />
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-text-primary">
-                  03 / VISIÓN BRENKI SHOP
+                  04 / VISIÓN BRENKI SHOP
                 </p>
               </div>
 

@@ -1,14 +1,29 @@
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { cn } from "@/lib/utils/cn";
+import type { CareInstructionItem } from "@/types/catalog";
+import type { ClothingSize } from "@/types/domain";
 
-/** Tallas oficiales disponibles para las prendas Brenki Basics. */
+/** Tallas oficiales estándar de la línea inicial Brenki Basics. */
 export type GarmentSize = "S" | "M" | "L" | "XL";
 
-const AVAILABLE_SIZES: readonly GarmentSize[] = ["S", "M", "L", "XL"];
+const DEFAULT_AVAILABLE_SIZES: readonly ClothingSize[] = ["S", "M", "L", "XL"];
+
+const DEFAULT_CARE_INSTRUCTIONS: readonly CareInstructionItem[] = [
+  { code: "WASH_30", icon: "wash-30", label: "Lavar máx. 30°C" },
+  { code: "NO_BLEACH", icon: "no-bleach", label: "Sin blanqueador" },
+  { code: "TUMBLE_LOW", icon: "tumble-low", label: "Secadora baja" },
+  { code: "NO_IRON", icon: "no-iron", label: "No planchar" },
+];
 
 export interface BrenkiCareLabelProps {
-  /** Talla resaltada en el bloque inferior de la ficha técnica. */
-  selectedSize?: GarmentSize;
+  /** Talla resaltada en el bloque inferior de la ficha técnica (alias principal). */
+  size?: ClothingSize;
+  /** Talla resaltada (alias mantenido por compatibilidad con bloques editoriales). */
+  selectedSize?: ClothingSize;
+  /** Lista personalizada de tallas disponibles del producto. */
+  availableSizes?: readonly ClothingSize[];
+  /** Instrucciones dinámicas de cuidado textil provenientes del catálogo. */
+  careInstructions?: readonly CareInstructionItem[];
   /** Variante visual: etiqueta clara sobre fondo claro o versión oscura sobre oscuro. */
   tone?: "light" | "dark";
   /** Composición textil principal de la prenda. */
@@ -150,11 +165,32 @@ function DoNotIronIcon({ className }: { className?: string }) {
 }
 
 /**
+ * Resuelve el pictograma vectorial ISO más adecuado según el código o identificador de cuidado.
+ */
+function CareSymbolGraphic({ item }: { item: CareInstructionItem }) {
+  const token = `${item.code} ${item.icon}`.toLowerCase();
+
+  if (token.includes("bleach") || token.includes("cloro")) {
+    return <NoBleachIcon />;
+  }
+  if (token.includes("tumble") || token.includes("dry") || token.includes("secad")) {
+    return <TumbleDryLowIcon />;
+  }
+  if (token.includes("iron") || token.includes("planch")) {
+    return <DoNotIronIcon />;
+  }
+  return <Wash30Icon />;
+}
+
+/**
  * Ficha técnica editorial inspirada en las etiquetas textiles oficiales de Brenki.
  * Presenta composición, íconos de cuidado ISO, identidad gráfica, procedencia y tallas.
  */
 export function BrenkiCareLabel({
+  size,
   selectedSize = "M",
+  availableSizes,
+  careInstructions,
   tone = "light",
   composition = "80% ALGODÓN · 20% POLIÉSTER",
   origin = "MADE IN ECUADOR",
@@ -162,6 +198,17 @@ export function BrenkiCareLabel({
 }: BrenkiCareLabelProps) {
   const isDark = tone === "dark";
   const logoTone = isDark ? "light" : "dark";
+  const highlightedSize = size ?? selectedSize;
+
+  const sizesToRender =
+    availableSizes && availableSizes.length > 0
+      ? availableSizes
+      : DEFAULT_AVAILABLE_SIZES;
+
+  const instructionsToRender =
+    careInstructions && careInstructions.length > 0
+      ? careInstructions
+      : DEFAULT_CARE_INSTRUCTIONS;
 
   const borderClass = isDark ? "border-text-inverse/85" : "border-bg-dark";
   const mutedTextClass = isDark ? "text-text-inverse/80" : "text-text-secondary";
@@ -206,30 +253,17 @@ export function BrenkiCareLabel({
             isDark ? "divide-text-inverse/30" : "divide-bg-dark/25",
           )}
         >
-          <li className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center">
-            <Wash30Icon />
-            <span className={cn("font-mono text-[11px]", mutedTextClass)}>
-              Lavar máx. 30°C
-            </span>
-          </li>
-          <li className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center">
-            <NoBleachIcon />
-            <span className={cn("font-mono text-[11px]", mutedTextClass)}>
-              Sin blanqueador
-            </span>
-          </li>
-          <li className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center">
-            <TumbleDryLowIcon />
-            <span className={cn("font-mono text-[11px]", mutedTextClass)}>
-              Secadora baja
-            </span>
-          </li>
-          <li className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center">
-            <DoNotIronIcon />
-            <span className={cn("font-mono text-[11px]", mutedTextClass)}>
-              No planchar
-            </span>
-          </li>
+          {instructionsToRender.slice(0, 4).map((instruction) => (
+            <li
+              key={instruction.code}
+              className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center"
+            >
+              <CareSymbolGraphic item={instruction} />
+              <span className={cn("font-mono text-[11px]", mutedTextClass)}>
+                {instruction.label}
+              </span>
+            </li>
+          ))}
         </ul>
       </div>
 
@@ -301,17 +335,17 @@ export function BrenkiCareLabel({
               mutedTextClass,
             )}
           >
-            SIZE:
+            TALLA:
           </span>
           <ul
             aria-label="Tallas disponibles"
-            className="flex items-center gap-1.5 font-mono text-xs"
+            className="flex flex-wrap items-center gap-1.5 font-mono text-xs"
           >
-            {AVAILABLE_SIZES.map((size) => {
-              const isSelected = size === selectedSize;
+            {sizesToRender.map((itemSize) => {
+              const isSelected = itemSize === highlightedSize;
               return (
                 <li
-                  key={size}
+                  key={itemSize}
                   className={cn(
                     "inline-flex h-7 min-w-7 items-center justify-center border px-1.5 font-medium transition-colors",
                     isSelected
@@ -323,7 +357,7 @@ export function BrenkiCareLabel({
                         : "border-bg-dark/25 text-text-secondary",
                   )}
                 >
-                  {size}
+                  {itemSize === "UNICA" ? "ÚNICA" : itemSize}
                   {isSelected ? (
                     <span className="sr-only"> (talla destacada)</span>
                   ) : null}
