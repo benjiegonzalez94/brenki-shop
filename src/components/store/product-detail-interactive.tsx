@@ -927,7 +927,7 @@ export function ProductDetailInteractive({
                 id="size-guide-heading"
                 className="mt-1 font-display text-2xl font-bold tracking-tight text-text-primary"
               >
-                Guía de tallas oversize (en cm)
+                Guía de tallas (en cm)
               </h2>
             </div>
 
