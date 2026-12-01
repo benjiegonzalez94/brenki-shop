@@ -3,8 +3,11 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronDown,
   ChevronUp,
+  GripVertical,
   ImagePlus,
   Plus,
   Trash2,
@@ -14,6 +17,7 @@ import {
   addProductImageRecordAction,
   deleteProductImageAction,
   getAdminCatalogDataAction,
+  reorderProductImagesAction,
   saveAdminProductAction,
   saveAdminVariantAction,
   toggleProductActiveAction,
@@ -136,6 +140,12 @@ export function ProductsManager({
   const [imageColorName, setImageColorName] = useState("");
   const [imageIsPrimary, setImageIsPrimary] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [draggingImage, setDraggingImage] = useState<{
+    productId: string;
+    imageId: string;
+  } | null>(null);
+  const [dragOverImageId, setDragOverImageId] = useState<string | null>(null);
+  const [isReorderingImages, setIsReorderingImages] = useState(false);
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -446,6 +456,107 @@ export function ProductsManager({
         message: "Imagen eliminada correctamente.",
       });
     });
+  };
+
+  /**
+   * Aplica de forma optimista el nuevo orden de imágenes (marcando la #1 como portada)
+   * y lo persiste en Supabase mediante `reorderProductImagesAction`.
+   */
+  const persistImageOrder = (
+    productId: string,
+    nextImages: AdminProductItem["images"],
+    previousImages: AdminProductItem["images"],
+  ) => {
+    const normalizedImages = nextImages.map((img, index) => ({
+      ...img,
+      sortOrder: index,
+      isPrimary: index === 0,
+    }));
+
+    setFeedback(null);
+    setIsReorderingImages(true);
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === productId ? { ...item, images: normalizedImages } : item,
+      ),
+    );
+
+    startTransition(async () => {
+      const result = await reorderProductImagesAction({
+        productId,
+        orderedImageIds: normalizedImages.map((img) => img.id),
+      });
+
+      setIsReorderingImages(false);
+
+      if (!result.ok) {
+        // Revierte al orden anterior si falla el guardado en base de datos
+        setProducts((prev) =>
+          prev.map((item) =>
+            item.id === productId ? { ...item, images: previousImages } : item,
+          ),
+        );
+        setFeedback({ type: "error", message: result.error.message });
+        return;
+      }
+
+      setFeedback({
+        type: "success",
+        message:
+          "Orden de galería actualizado. La imagen #1 ahora es la portada del producto.",
+      });
+    });
+  };
+
+  const handleImageDrop = (
+    product: AdminProductItem,
+    targetImageId: string,
+  ) => {
+    setDragOverImageId(null);
+
+    if (
+      !draggingImage ||
+      draggingImage.productId !== product.id ||
+      draggingImage.imageId === targetImageId
+    ) {
+      setDraggingImage(null);
+      return;
+    }
+
+    const fromIndex = product.images.findIndex(
+      (img) => img.id === draggingImage.imageId,
+    );
+    const toIndex = product.images.findIndex((img) => img.id === targetImageId);
+    setDraggingImage(null);
+
+    if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
+      return;
+    }
+
+    const previousImages = [...product.images];
+    const reordered = [...product.images];
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+
+    persistImageOrder(product.id, reordered, previousImages);
+  };
+
+  const handleMoveImageByOffset = (
+    product: AdminProductItem,
+    currentIndex: number,
+    offset: -1 | 1,
+  ) => {
+    const targetIndex = currentIndex + offset;
+    if (targetIndex < 0 || targetIndex >= product.images.length) {
+      return;
+    }
+
+    const previousImages = [...product.images];
+    const reordered = [...product.images];
+    const [moved] = reordered.splice(currentIndex, 1);
+    reordered.splice(targetIndex, 0, moved);
+
+    persistImageOrder(product.id, reordered, previousImages);
   };
 
   return (
@@ -1053,49 +1164,185 @@ export function ProductsManager({
 
                     {/* Subsección Imágenes */}
                     <div className="space-y-4 border-t border-[#D9CDBF] pt-6">
-                      <h3 className="font-display text-base font-bold text-[#0D0D0D]">
-                        Galería de imágenes ({product.images.length})
-                      </h3>
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                        <h3 className="font-display text-base font-bold text-[#0D0D0D]">
+                          Galería de imágenes ({product.images.length})
+                        </h3>
+                        {product.images.length > 1 ? (
+                          <p className="text-xs text-[#595959]">
+                            Arrastra las fotos o usa las flechas para ordenar.
+                            La foto #1 es la portada.
+                          </p>
+                        ) : null}
+                      </div>
 
                       {product.images.length > 0 ? (
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                          {product.images.map((image) => (
-                            <div
-                              key={image.id}
-                              className="border border-[#E0E0E0] bg-[#FFFFFF] p-2"
-                            >
-                              <div className="relative aspect-square w-full overflow-hidden bg-[#F2F2F2]">
-                                <Image
-                                  src={image.resolvedUrl}
-                                  alt={image.altText}
-                                  fill
-                                  sizes="(max-width: 640px) 50vw, 200px"
-                                  className="object-cover"
-                                />
-                              </div>
-                              <p className="mt-2 truncate text-xs text-[#0D0D0D]">
-                                {image.altText}
-                              </p>
-                              <div className="mt-2 flex items-center justify-between">
-                                <span className="font-mono text-[10px] uppercase text-[#595959]">
-                                  {image.isPrimary ? "Principal" : "Galería"}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeleteImage(product.id, image.id)
+                          {product.images.map((image, index) => {
+                            const isDraggingThis =
+                              draggingImage?.imageId === image.id;
+                            const isDropTarget =
+                              dragOverImageId === image.id &&
+                              draggingImage?.productId === product.id &&
+                              draggingImage.imageId !== image.id;
+
+                            return (
+                              <div
+                                key={image.id}
+                                draggable={
+                                  product.images.length > 1 &&
+                                  !isReorderingImages
+                                }
+                                onDragStart={(event) => {
+                                  event.dataTransfer.effectAllowed = "move";
+                                  event.dataTransfer.setData(
+                                    "text/plain",
+                                    image.id,
+                                  );
+                                  setDraggingImage({
+                                    productId: product.id,
+                                    imageId: image.id,
+                                  });
+                                }}
+                                onDragOver={(event) => {
+                                  if (
+                                    draggingImage?.productId !== product.id ||
+                                    draggingImage.imageId === image.id
+                                  ) {
+                                    return;
                                   }
-                                  aria-label={`Eliminar imagen ${image.altText}`}
-                                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#C83E1F] hover:bg-[#F25835]/10"
-                                >
-                                  <Trash2
-                                    className="h-4 w-4"
-                                    aria-hidden="true"
+                                  event.preventDefault();
+                                  event.dataTransfer.dropEffect = "move";
+                                  if (dragOverImageId !== image.id) {
+                                    setDragOverImageId(image.id);
+                                  }
+                                }}
+                                onDragLeave={() => {
+                                  if (dragOverImageId === image.id) {
+                                    setDragOverImageId(null);
+                                  }
+                                }}
+                                onDrop={(event) => {
+                                  event.preventDefault();
+                                  handleImageDrop(product, image.id);
+                                }}
+                                onDragEnd={() => {
+                                  setDraggingImage(null);
+                                  setDragOverImageId(null);
+                                }}
+                                className={`border bg-[#FFFFFF] p-2 transition-all ${
+                                  product.images.length > 1
+                                    ? "cursor-grab active:cursor-grabbing"
+                                    : ""
+                                } ${
+                                  isDropTarget
+                                    ? "border-[#0367A6] ring-2 ring-[#0367A6]/30"
+                                    : "border-[#E0E0E0]"
+                                } ${isDraggingThis ? "opacity-50" : "opacity-100"}`}
+                              >
+                                <div className="mb-1.5 flex items-center justify-between gap-1">
+                                  <span
+                                    className={`inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase ${
+                                      index === 0
+                                        ? "text-[#0367A6]"
+                                        : "text-[#595959]"
+                                    }`}
+                                  >
+                                    <GripVertical
+                                      className="h-3.5 w-3.5 shrink-0 text-[#595959]"
+                                      aria-hidden="true"
+                                    />
+                                    {index === 0
+                                      ? "#1 · Portada"
+                                      : `#${index + 1} · Galería`}
+                                  </span>
+                                  {image.colorName ? (
+                                    <span className="truncate font-mono text-[10px] text-[#595959]">
+                                      {image.colorName}
+                                    </span>
+                                  ) : null}
+                                </div>
+
+                                <div className="relative aspect-square w-full overflow-hidden bg-[#F2F2F2]">
+                                  <Image
+                                    src={image.resolvedUrl}
+                                    alt={image.altText}
+                                    fill
+                                    sizes="(max-width: 640px) 50vw, 200px"
+                                    className="pointer-events-none object-cover select-none"
                                   />
-                                </button>
+                                </div>
+
+                                <p className="mt-2 truncate text-xs text-[#0D0D0D]">
+                                  {image.altText}
+                                </p>
+
+                                <div className="mt-2 flex items-center justify-between gap-1">
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        index === 0 ||
+                                        isPending ||
+                                        isReorderingImages
+                                      }
+                                      onClick={() =>
+                                        handleMoveImageByOffset(
+                                          product,
+                                          index,
+                                          -1,
+                                        )
+                                      }
+                                      aria-label={`Mover imagen ${image.altText} a la izquierda`}
+                                      className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#E0E0E0] text-[#0D0D0D] hover:bg-[#F2F2F2] disabled:cursor-not-allowed disabled:opacity-35"
+                                    >
+                                      <ArrowLeft
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        index === product.images.length - 1 ||
+                                        isPending ||
+                                        isReorderingImages
+                                      }
+                                      onClick={() =>
+                                        handleMoveImageByOffset(
+                                          product,
+                                          index,
+                                          1,
+                                        )
+                                      }
+                                      aria-label={`Mover imagen ${image.altText} a la derecha`}
+                                      className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#E0E0E0] text-[#0D0D0D] hover:bg-[#F2F2F2] disabled:cursor-not-allowed disabled:opacity-35"
+                                    >
+                                      <ArrowRight
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    disabled={isPending || isReorderingImages}
+                                    onClick={() =>
+                                      handleDeleteImage(product.id, image.id)
+                                    }
+                                    aria-label={`Eliminar imagen ${image.altText}`}
+                                    className="inline-flex min-h-9 min-w-9 items-center justify-center text-[#C83E1F] hover:bg-[#F25835]/10 disabled:opacity-50"
+                                  >
+                                    <Trash2
+                                      className="h-4 w-4"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       ) : null}
 

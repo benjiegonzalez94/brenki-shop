@@ -31,6 +31,13 @@ import type {
 
 const uuidSchema = z.string().uuid("El identificador proporcionado no es válido.");
 
+const reorderProductImagesSchema = z.object({
+  productId: z.string().uuid("El producto seleccionado no es válido."),
+  orderedImageIds: z
+    .array(z.string().uuid("El identificador de la imagen no es válido."))
+    .min(1, "Debes enviar al menos una imagen para ordenar."),
+});
+
 const addProductImageSchema = z.object({
   productId: z.string().uuid("El producto seleccionado no es válido."),
   storagePath: z
@@ -850,6 +857,102 @@ export async function deleteProductImageAction(
       error: {
         code: "INTERNAL_ERROR",
         message: "No se pudo eliminar la imagen del producto.",
+      },
+    };
+  }
+
+  revalidateCatalogAndAdmin();
+  return { ok: true, data: null };
+}
+
+/**
+ * Persiste el nuevo orden de imágenes de un producto (`sort_order` 0..N-1).
+ * La imagen en la posición 0 se marca automáticamente como principal (`is_primary = true`)
+ * para reflejarse tanto en la previsualización del catálogo como en la galería del producto.
+ */
+export async function reorderProductImagesAction(input: {
+  productId: string;
+  orderedImageIds: string[];
+}): Promise<ActionResult<null>> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard;
+
+  const parsed = reorderProductImagesSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message:
+          parsed.error.issues[0]?.message ??
+          "El orden de imágenes proporcionado no es válido.",
+      },
+    };
+  }
+
+  const { productId, orderedImageIds } = parsed.data;
+  const uniqueIds = Array.from(new Set(orderedImageIds));
+  if (uniqueIds.length !== orderedImageIds.length) {
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "La lista de imágenes contiene identificadores duplicados.",
+      },
+    };
+  }
+
+  const { supabase } = guard.data;
+
+  // Verifica que todas las imágenes pertenezcan al producto solicitado
+  const { data: existingImages, error: fetchError } = await supabase
+    .from("product_images")
+    .select("id")
+    .eq("product_id", productId);
+
+  if (fetchError || !existingImages) {
+    return {
+      ok: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "No se pudo verificar la galería actual del producto.",
+      },
+    };
+  }
+
+  const existingIdSet = new Set(existingImages.map((img) => img.id));
+  const allBelongToProduct = uniqueIds.every((id) => existingIdSet.has(id));
+  if (!allBelongToProduct) {
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Alguna de las imágenes no pertenece a este producto.",
+      },
+    };
+  }
+
+  // Actualiza `sort_order` e `is_primary` (solo la primera queda como portada principal)
+  const updateResults = await Promise.all(
+    uniqueIds.map((imageId, index) =>
+      supabase
+        .from("product_images")
+        .update({
+          sort_order: index,
+          is_primary: index === 0,
+        })
+        .eq("id", imageId)
+        .eq("product_id", productId),
+    ),
+  );
+
+  const failedUpdate = updateResults.find((result) => result.error);
+  if (failedUpdate?.error) {
+    return {
+      ok: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "No se pudo guardar el nuevo orden de las imágenes.",
       },
     };
   }
