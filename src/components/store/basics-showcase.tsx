@@ -81,12 +81,12 @@ const BASICS_COLORS: readonly BasicColorOption[] = [
     darkTextOnBg: true,
   },
   {
-    id: "rosa",
-    name: "Rosa",
-    code: "ROS",
-    hex: "#F7C5C8",
-    isLightSwatch: true,
-    darkTextOnBg: true,
+    id: "alga",
+    name: "Alga",
+    code: "ALG",
+    hex: "#243015",
+    isLightSwatch: false,
+    darkTextOnBg: false,
   },
   {
     id: "marino",
