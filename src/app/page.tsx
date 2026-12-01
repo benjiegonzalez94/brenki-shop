@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CampaignCarousel } from "@/components/store/campaign-carousel";
@@ -57,45 +56,36 @@ export default function HomePage() {
       {/* 0. Carrusel editorial oficial de campañas Brenki Essentials (3 cortes) */}
       <CampaignCarousel />
 
-      {/* 1. Hero split editorial */}
+      {/* 1. Banda editorial compacta (optimizada para móvil y acceso rápido al catálogo) */}
       <section
         id="inicio"
         aria-labelledby="hero-heading"
         className="border-b border-bg-dark/15 bg-bg-primary"
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
-          {/* Columna de mensaje editorial y CTAs hacia Tienda e Identidad */}
-          <div className="space-y-7 lg:col-span-6">
-            <div className="inline-flex items-center gap-2.5 border border-bg-dark/20 bg-bg-surface px-3.5 py-1.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-brand-ocean"
-              />
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-text-primary">
-                BRENKI SHOP · MANTA, ECUADOR
-              </span>
-            </div>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-12">
+          {/* Mensaje principal compacto */}
+          <div className="space-y-3 lg:col-span-7">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand-ocean">
+              BRENKI SHOP · MANTA, ECUADOR
+            </p>
+            <h1
+              id="hero-heading"
+              className="font-display text-2xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl"
+            >
+              Moda urbana minimalista con envíos a todo el Ecuador.
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+              Prendas esenciales y moda urbana con stock real y pagos seguros
+              desde Manta.
+            </p>
+          </div>
 
-            <div className="space-y-4">
-              <h1
-                id="hero-heading"
-                className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-text-primary sm:text-5xl lg:text-6xl"
-              >
-                Moda urbana minimalista desde Manta para todo el Ecuador.
-              </h1>
-
-              <p className="max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
-                Prendas esenciales propias y una curaduría en evolución de ropa
-                urbana y accesorios. Compra en línea con stock real, pagos
-                seguros y envíos a todo el país.
-              </p>
-            </div>
-
-            {/* CTAs principales de alto contraste (>= 44px de altura táctil) */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {/* CTAs y resumen rápido de compra */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/tienda"
-                className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-7 py-3 text-sm font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 bg-bg-dark px-6 py-2.5 text-sm font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated sm:flex-none"
               >
                 <span>Explorar Tienda</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -103,59 +93,38 @@ export default function HomePage() {
 
               <Link
                 href="/#destacados"
-                className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-6 py-3 text-sm font-semibold tracking-wide text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+                className="inline-flex min-h-11 flex-1 items-center justify-center border border-bg-dark bg-bg-surface px-5 py-2.5 text-sm font-semibold tracking-wide text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse sm:flex-none"
               >
                 <span>Ver destacados</span>
               </Link>
             </div>
 
-            {/* Tira de propuesta de valor universal para toda la tienda */}
             <dl className="grid grid-cols-3 border border-bg-dark/20 bg-bg-surface">
-              <div className="border-r border-bg-dark/20 px-3.5 py-3 sm:px-4">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+              <div className="border-r border-bg-dark/20 px-3 py-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
                   Envíos
                 </dt>
-                <dd className="mt-1 font-display text-sm font-bold text-text-primary sm:text-base">
+                <dd className="mt-0.5 font-display text-xs font-bold text-text-primary sm:text-sm">
                   Todo Ecuador
                 </dd>
               </div>
-              <div className="border-r border-bg-dark/20 px-3.5 py-3 sm:px-4">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+              <div className="border-r border-bg-dark/20 px-3 py-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
                   Pagos
                 </dt>
-                <dd className="mt-1 font-display text-sm font-bold text-text-primary sm:text-base">
-                  PayPhone / Banco
+                <dd className="mt-0.5 font-display text-xs font-bold text-text-primary sm:text-sm">
+                  Banco / PayPhone
                 </dd>
               </div>
-              <div className="px-3.5 py-3 sm:px-4">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
+              <div className="px-3 py-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
                   Origen
                 </dt>
-                <dd className="mt-1 font-mono text-sm font-medium text-text-primary sm:text-base">
+                <dd className="mt-0.5 font-mono text-xs font-medium text-text-primary sm:text-sm">
                   Manta, EC
                 </dd>
               </div>
             </dl>
-          </div>
-
-          {/* Columna de imagen principal optimizada en marco limpio */}
-          <div className="lg:col-span-6">
-            <figure className="border border-bg-dark bg-bg-surface">
-              <div className="relative overflow-hidden bg-bg-editorial/40">
-                <Image
-                  src="/products/oversize-pack-hero.webp"
-                  alt="Colección actual de Brenki Essentials en colores blanco, beige y negro"
-                  width={1200}
-                  height={1006}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="h-auto w-full object-cover"
-                />
-              </div>
-              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-bg-dark px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary">
-                <span>BRENKI ESSENTIALS · COLECCIÓN ACTUAL</span>
-                <span className="text-text-secondary">MANTA · EC</span>
-              </figcaption>
-            </figure>
           </div>
         </div>
       </section>
