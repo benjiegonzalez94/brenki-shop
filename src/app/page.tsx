@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { InstagramIcon } from "@/components/shared/instagram-icon";
-import { BasicsShowcase } from "@/components/store/basics-showcase";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
 import { CampaignCarousel } from "@/components/store/campaign-carousel";
 import { FeaturedProductsSkeleton } from "@/components/store/catalog-skeleton";
@@ -256,49 +255,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Sección Colección Inicial — Explorador cromático Brenki Basics */}
-      <section
-        id="basics"
-        aria-labelledby="basics-heading"
-        className="border-b border-bg-dark/15 bg-bg-primary py-16 sm:py-20 lg:py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-                02 / PALETA OFICIAL 10 COLORES
-              </p>
-              <h2
-                id="basics-heading"
-                className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl"
-              >
-                Brenki Basics — Oversize Básica
-              </h2>
-            </div>
-
-            <p className="max-w-md text-sm leading-relaxed text-text-secondary">
-              Previsualiza al instante los 10 tonos oficiales de nuestro primer
-              drop o abre la ficha completa con inventario en tiempo real.
-            </p>
-          </div>
-
-          <BasicsShowcase
-            whatsappEnabled={settings.whatsappEnabled}
-            whatsappPhone={settings.whatsapp}
-          />
-        </div>
-      </section>
-
-      {/* 4. Sección Ficha Técnica & Raíces */}
+      {/* 3. Sección Ficha Técnica & Raíces */}
       <section
         id="identidad"
         aria-labelledby="identity-heading"
-        className="border-b border-bg-dark/15 bg-bg-surface py-16 sm:py-20 lg:py-24"
+        className="border-b border-bg-dark/15 bg-bg-primary py-16 sm:py-20 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl space-y-2">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-              03 / FICHA TÉCNICA &amp; RAÍCES
+              02 / FICHA TÉCNICA &amp; RAÍCES
             </p>
             <h2
               id="identity-heading"

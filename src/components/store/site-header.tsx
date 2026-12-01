@@ -26,7 +26,6 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { label: "Inicio", href: "/" },
   { label: "Tienda", href: "/tienda", highlight: true },
-  { label: "Oversize Basics", href: "/#basics" },
   { label: "Identidad", href: "/#identidad" },
   { label: "Contacto", href: "/#contacto" },
 ];
