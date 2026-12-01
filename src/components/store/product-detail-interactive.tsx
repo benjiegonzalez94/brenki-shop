@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Check,
@@ -11,6 +11,7 @@ import {
   Ruler,
   ShoppingBag,
   Truck,
+  X,
 } from "lucide-react";
 import { useShopSession } from "@/components/providers/shop-session-provider";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -118,7 +119,27 @@ export function ProductDetailInteractive({
   const [feedbackBanner, setFeedbackBanner] =
     useState<FeedbackBannerState>(null);
   const [isSavingFavorite, setIsSavingFavorite] = useState<boolean>(false);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState<boolean>(false);
   const addToBagButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isSizeGuideOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsSizeGuideOpen(false);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSizeGuideOpen]);
 
   const {
     addToCart,
@@ -674,13 +695,14 @@ export function ProductDetailInteractive({
                   </legend>
 
                   {product.sizeGuide.length > 0 ? (
-                    <a
-                      href="#guia-de-tallas"
+                    <button
+                      type="button"
+                      onClick={() => setIsSizeGuideOpen(true)}
                       className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs font-medium text-brand-ocean underline underline-offset-4 hover:text-text-primary"
                     >
                       <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Ver guía en cm</span>
-                    </a>
+                    </button>
                   ) : null}
                 </div>
 
@@ -912,110 +934,157 @@ export function ProductDetailInteractive({
       </div>
 
       {/* Guía de Tallas Oversize en centímetros con fila activa resaltada */}
-      {product.sizeGuide.length > 0 ? (
-        <section
-          id="guia-de-tallas"
-          aria-labelledby="size-guide-heading"
-          className="border border-bg-dark bg-bg-surface p-5 sm:p-8"
+      {/* Modal superpuesto accesible para la guía de tallas en cm */}
+      {isSizeGuideOpen && product.sizeGuide.length > 0 ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-bg-dark/70 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="size-guide-modal-heading"
+          onClick={() => setIsSizeGuideOpen(false)}
         >
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-                MEDIDAS PLANAS DE LA PRENDA
-              </p>
-              <h2
-                id="size-guide-heading"
-                className="mt-1 font-display text-2xl font-bold tracking-tight text-text-primary"
+          <div
+            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto border border-bg-dark bg-bg-surface p-5 shadow-2xl sm:p-7"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-5 flex items-start justify-between gap-4 border-b border-bg-dark/15 pb-4">
+              <div>
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+                  MEDIDAS PLANAS DE LA PRENDA
+                </p>
+                <h2
+                  id="size-guide-modal-heading"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-text-primary"
+                >
+                  Guía de tallas (en cm)
+                </h2>
+                <p className="mt-1 font-mono text-xs text-text-secondary">
+                  Talla seleccionada:{" "}
+                  <strong className="text-text-primary">
+                    {formatSizeDisplay(effectiveSelectedSize)}
+                  </strong>{" "}
+                  (tolerancia textil ±1.5 cm)
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsSizeGuideOpen(false)}
+                aria-label="Cerrar guía de tallas"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-bg-dark/25 bg-bg-primary text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
               >
-                Guía de tallas (en cm)
-              </h2>
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
             </div>
 
-            <p className="font-mono text-xs text-text-secondary">
-              Talla seleccionada actualmente:{" "}
-              <strong className="text-text-primary">
-                {formatSizeDisplay(effectiveSelectedSize)}
-              </strong>{" "}
-              (tolerancia textil ±1.5 cm)
+            <div className="overflow-x-auto border border-bg-dark/25">
+              <table className="w-full min-w-[520px] border-collapse text-left font-mono text-xs sm:text-sm">
+                <caption className="sr-only">
+                  Tabla de medidas en centímetros para {product.name}, resaltando
+                  la talla seleccionada {formatSizeDisplay(effectiveSelectedSize)}.
+                </caption>
+                <thead>
+                  <tr className="border-b border-bg-dark bg-bg-primary text-[11px] uppercase tracking-[0.14em] text-text-primary">
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Talla
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Pecho (cm)
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Largo (cm)
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Hombro (cm)
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Manga (cm)
+                    </th>
+                    {hasFitNotesInGuide ? (
+                      <th scope="col" className="px-4 py-3 font-semibold">
+                        Caída / Ajuste
+                      </th>
+                    ) : null}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-bg-dark/15">
+                  {product.sizeGuide.map((row) => {
+                    const isRowHighlighted =
+                      row.size.trim().toUpperCase() ===
+                      effectiveSelectedSize.trim().toUpperCase();
+
+                    return (
+                      <tr
+                        key={row.size}
+                        className={cn(
+                          "transition-colors",
+                          isRowHighlighted
+                            ? "bg-bg-editorial/70 font-semibold text-text-primary"
+                            : "bg-bg-surface text-text-secondary hover:bg-bg-primary/60",
+                        )}
+                      >
+                        <th
+                          scope="row"
+                          className="px-4 py-3.5 font-semibold text-text-primary"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span>{formatSizeDisplay(row.size)}</span>
+                            {isRowHighlighted ? (
+                              <span className="bg-bg-dark px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-text-inverse">
+                                Seleccionada
+                              </span>
+                            ) : null}
+                          </span>
+                        </th>
+                        <td className="px-4 py-3.5">{row.chest_width_cm} cm</td>
+                        <td className="px-4 py-3.5">{row.length_cm} cm</td>
+                        <td className="px-4 py-3.5">{row.shoulder_cm} cm</td>
+                        <td className="px-4 py-3.5">{row.sleeve_cm} cm</td>
+                        {hasFitNotesInGuide ? (
+                          <td className="px-4 py-3.5 font-sans text-xs">
+                            {row.fit_note ?? "Corte estándar"}
+                          </td>
+                        ) : null}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Barra fija inferior en vista móvil para mantener "Agregar a la bolsa" siempre visible */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-bg-dark bg-bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgba(13,13,13,0.12)] backdrop-blur-sm lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
+              {selectedColorName} · Talla{" "}
+              {formatSizeDisplay(effectiveSelectedSize)}
+            </p>
+            <p className="font-mono text-sm font-bold text-text-primary">
+              {formatUsdFromCents(lineTotalCents)}
             </p>
           </div>
 
-          <div className="overflow-x-auto border border-bg-dark/25">
-            <table className="w-full min-w-[540px] border-collapse text-left font-mono text-xs sm:text-sm">
-              <caption className="sr-only">
-                Tabla de medidas en centímetros para {product.name}, resaltando
-                la talla seleccionada {formatSizeDisplay(effectiveSelectedSize)}.
-              </caption>
-              <thead>
-                <tr className="border-b border-bg-dark bg-bg-primary text-[11px] uppercase tracking-[0.14em] text-text-primary">
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Talla
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Pecho (cm)
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Largo (cm)
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Hombro (cm)
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Manga (cm)
-                  </th>
-                  {hasFitNotesInGuide ? (
-                    <th scope="col" className="px-4 py-3 font-semibold">
-                      Caída / Ajuste
-                    </th>
-                  ) : null}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-bg-dark/15">
-                {product.sizeGuide.map((row) => {
-                  const isRowHighlighted =
-                    row.size.trim().toUpperCase() ===
-                    effectiveSelectedSize.trim().toUpperCase();
-
-                  return (
-                    <tr
-                      key={row.size}
-                      className={cn(
-                        "transition-colors",
-                        isRowHighlighted
-                          ? "bg-bg-editorial/70 font-semibold text-text-primary"
-                          : "bg-bg-surface text-text-secondary hover:bg-bg-primary/60",
-                      )}
-                    >
-                      <th
-                        scope="row"
-                        className="px-4 py-3.5 font-semibold text-text-primary"
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <span>{formatSizeDisplay(row.size)}</span>
-                          {isRowHighlighted ? (
-                            <span className="bg-bg-dark px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-text-inverse">
-                              Seleccionada
-                            </span>
-                          ) : null}
-                        </span>
-                      </th>
-                      <td className="px-4 py-3.5">{row.chest_width_cm} cm</td>
-                      <td className="px-4 py-3.5">{row.length_cm} cm</td>
-                      <td className="px-4 py-3.5">{row.shoulder_cm} cm</td>
-                      <td className="px-4 py-3.5">{row.sleeve_cm} cm</td>
-                      {hasFitNotesInGuide ? (
-                        <td className="px-4 py-3.5 font-sans text-xs">
-                          {row.fit_note ?? "Corte oversize estándar"}
-                        </td>
-                      ) : null}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
+          <button
+            type="button"
+            disabled={!isAvailable || isMutatingCart}
+            onClick={handleAddToBag}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-bg-dark px-5 py-2.5 text-xs font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated disabled:cursor-not-allowed disabled:bg-bg-dark/40"
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {!isAvailable
+                ? "Sin stock"
+                : isMutatingCart
+                  ? "Agregando..."
+                  : "Agregar a la bolsa"}
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
