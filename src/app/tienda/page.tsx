@@ -10,7 +10,7 @@ import { getCatalogSearchResults } from "@/lib/catalog/queries";
 export const metadata: Metadata = {
   title: "Tienda",
   description:
-    "Explora el catálogo oficial de Brenki Shop: camisetas oversize con cuello reforzado, ropa urbana minimalista y accesorios desde Manta con envíos a todo el Ecuador.",
+    "Explora el catálogo oficial de Brenki Shop: prendas esenciales, moda urbana minimalista y accesorios desde Manta con envíos a todo el Ecuador.",
 };
 
 interface StoreCatalogPageProps {
@@ -138,8 +138,8 @@ export default function StoreCatalogPage({
             </div>
 
             <p className="max-w-md text-sm leading-relaxed text-text-secondary sm:text-base">
-              Prendas oversize estructuradas con cuello reforzado y mezcla 80/20
-              algodón-poliéster. Envíos seguros desde Manta a todo el Ecuador.
+              Prendas esenciales, moda urbana minimalista y accesorios
+              seleccionados. Envíos seguros desde Manta a todo el Ecuador.
             </p>
           </div>
         </div>

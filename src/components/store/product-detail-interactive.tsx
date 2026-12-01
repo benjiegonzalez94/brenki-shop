@@ -513,10 +513,10 @@ export function ProductDetailInteractive({
             </div>
             <div className="px-3.5 py-2.5">
               <span className="block text-[10px] uppercase tracking-[0.14em] text-text-secondary">
-                Composición
+                {product.composition ? "Composición" : "Marca"}
               </span>
               <span className="font-semibold text-text-primary">
-                {product.composition ?? "80% Algodón · 20% Poliéster"}
+                {product.composition ?? product.brand.name}
               </span>
             </div>
           </div>

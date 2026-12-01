@@ -275,8 +275,8 @@ export function CartDrawer({
                     Tu bolsa está vacía
                   </h3>
                   <p className="mt-2 max-w-xs text-sm leading-relaxed text-text-secondary">
-                    Explora nuestra colección de camisetas oversize hechas en
-                    Manta, Ecuador con mezcla estructurada 80/20.
+                    Explora nuestro catálogo de prendas esenciales, moda urbana
+                    y accesorios con envíos a todo el Ecuador.
                   </p>
 
                   <div className="mt-6 flex w-full max-w-xs flex-col gap-2.5">
@@ -285,7 +285,7 @@ export function CartDrawer({
                       onClick={closeCart}
                       className="inline-flex min-h-12 items-center justify-center bg-bg-dark px-5 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
                     >
-                      Explorar catálogo oversize
+                      Explorar tienda
                     </Link>
 
                     <Link
