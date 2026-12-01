@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CreditCard, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
 import { ProductDetailSkeleton } from "@/components/store/catalog-skeleton";
 import { ProductCard } from "@/components/store/product-card";
@@ -139,110 +139,41 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
         freeShippingThresholdCents={settings.freeShippingThresholdCents}
       />
 
-      {/* 3. Ficha técnica textil (solo si el producto tiene composición o cuidados) + Logística y pagos */}
-      <section
-        aria-labelledby="technical-specs-heading"
-        className="border-t border-bg-dark/15 pt-12 sm:pt-14"
-      >
-        {(() => {
-          const hasCareLabel =
-            Boolean(product.composition?.trim()) ||
-            product.careInstructions.length > 0;
+      {/* 3. Ficha técnica textil (solo si el producto tiene composición o cuidados) */}
+      {Boolean(product.composition?.trim()) ||
+      product.careInstructions.length > 0 ? (
+        <section
+          aria-labelledby="technical-specs-heading"
+          className="border-t border-bg-dark/15 pt-12 sm:pt-14"
+        >
+          <div className="mb-8 max-w-2xl space-y-2">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+              ESPECIFICACIÓN TEXTIL
+            </p>
+            <h2
+              id="technical-specs-heading"
+              className="font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
+            >
+              Etiqueta oficial de cuidado
+            </h2>
+          </div>
 
-          return (
-            <>
-              <div className="mb-8 max-w-2xl space-y-2">
-                <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-                  {hasCareLabel
-                    ? "ESPECIFICACIÓN TEXTIL & PAGOS"
-                    : "PAGOS SEGUROS ECUADOR"}
-                </p>
-                <h2
-                  id="technical-specs-heading"
-                  className="font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
-                >
-                  {hasCareLabel
-                    ? "Etiqueta oficial de cuidado y métodos de pago"
-                    : "Métodos de pago seguros"}
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-                {/* Etiqueta oficial del producto (solo cuando aplica composición/cuidados) */}
-                {hasCareLabel && (
-                  <div className="space-y-3 lg:col-span-6">
-                    <BrenkiCareLabel
-                      size={defaultCareSize}
-                      availableSizes={product.availableSizes}
-                      careInstructions={product.careInstructions}
-                      composition={product.composition ?? ""}
-                      origin={settings.originBadge || "MADE IN ECUADOR"}
-                      tone="light"
-                    />
-                    <p className="font-mono text-xs leading-relaxed text-text-secondary">
-                      Seguir las instrucciones de cuidado conserva el tono, el
-                      tejido y la forma original de esta prenda.
-                    </p>
-                  </div>
-                )}
-
-                {/* Métodos de pago seguros */}
-                <div
-                  className={
-                    hasCareLabel ? "lg:col-span-6" : "lg:col-span-12"
-                  }
-                >
-            {/* Tarjeta de pagos seguros */}
-            <article className="border border-bg-dark/25 bg-bg-surface p-5 sm:p-6">
-              <div className="flex items-center gap-2.5 border-b border-bg-dark/15 pb-3.5">
-                <CreditCard
-                  className="h-5 w-5 text-brand-ocean"
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-lg font-bold tracking-tight text-text-primary">
-                  Pagos seguros en dólares (USD)
-                </h3>
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="border border-bg-dark/20 bg-bg-primary p-3.5">
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-text-primary">
-                    PayPhone Ecuador
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                    Tarjetas Visa, Mastercard y saldo PayPhone con acreditación
-                    segura.
-                  </p>
-                </div>
-
-                <div className="border border-bg-dark/20 bg-bg-primary p-3.5">
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-text-primary">
-                    Transferencia Bancaria
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                    Transferencia directa en bancos nacionales con validación de
-                    comprobante.
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-3.5 flex items-center gap-2 text-xs text-text-secondary">
-                <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-brand-ocean"
-                  aria-hidden="true"
-                />
-                <span>
-                  Todos tus pedidos incluyen empaque protegido y guía de
-                  rastreo.
-                </span>
-              </p>
-              </article>
-                </div>
-              </div>
-            </>
-          );
-        })()}
-      </section>
+          <div className="max-w-2xl space-y-3">
+            <BrenkiCareLabel
+              size={defaultCareSize}
+              availableSizes={product.availableSizes}
+              careInstructions={product.careInstructions}
+              composition={product.composition ?? ""}
+              origin={settings.originBadge || "MADE IN ECUADOR"}
+              tone="light"
+            />
+            <p className="font-mono text-xs leading-relaxed text-text-secondary">
+              Seguir las instrucciones de cuidado conserva el tono, el tejido y
+              la forma original de esta prenda.
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       {/* 4. Cuadrícula de productos relacionados cuando existen más prendas */}
       {relatedProducts.length > 0 ? (
