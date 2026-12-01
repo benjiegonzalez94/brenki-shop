@@ -40,19 +40,20 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: getMetadataBaseUrl(),
   title: {
-    default: "BRENKI — Camisetas Oversize y Streetwear Minimalista | Manta, Ecuador",
+    default: "BRENKI Essentials — Camisetas Standar, Boxy Fit y Oversize | Manta, Ecuador",
     template: "%s | BRENKI — Manta, Ecuador",
   },
   description:
-    "Tienda oficial de Brenki en Manta, Ecuador. Camisetas oversize minimalistas con cuello reforzado, calidad 80% algodón y 20% poliéster, y envíos a todo el Ecuador.",
+    "Tienda oficial de Brenki en Manta, Ecuador. Descubre Brenki Essentials en tres cortes: Standar, Boxy Fit y Oversize con cuello reforzado 80% algodón / 20% poliéster y envíos a todo el país.",
   applicationName: "Brenki Shop",
   keywords: [
     "Brenki",
-    "Brenki Basics",
+    "Brenki Essentials",
     "camisetas oversize Ecuador",
-    "ropa oversize Manta",
+    "camisetas boxy fit Ecuador",
+    "camisetas standar Ecuador",
+    "ropa urbana Manta",
     "streetwear Ecuador",
-    "ropa urbana minimalista Ecuador",
   ],
   authors: [{ name: "BRENKI" }],
   creator: "BRENKI",
@@ -61,24 +62,24 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_EC",
     siteName: "BRENKI",
-    title: "BRENKI — Streetwear Oversize Minimalista | Manta, Ecuador",
+    title: "BRENKI Essentials — Tres Cortes Esenciales | Manta, Ecuador",
     description:
-      "Camisetas oversize con cuello reforzado y corte estructurado. Hecho en Manta, Ecuador con envíos a todo el país.",
+      "Standar, Boxy Fit y Oversize con cuello reforzado y confección 80/20. Hecho en Manta, Ecuador con envíos a todo el país.",
     images: [
       {
-        url: "/brand/brenki-basics-hero.webp",
+        url: "/campaigns/og-brenki-essentials.jpg",
         width: 1200,
-        height: 1006,
-        alt: "Colección Brenki Basics — Camisetas oversize hechas en Ecuador",
+        height: 630,
+        alt: "Brenki Essentials — Nueva colección en tres cortes esenciales: Standar, Boxy Fit y Oversize",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BRENKI — Camisetas Oversize Minimalistas | Manta, Ecuador",
+    title: "BRENKI Essentials — Standar, Boxy Fit y Oversize | Manta, Ecuador",
     description:
-      "Calidad oversize 80/20 diseñada en Manta, Ecuador. Envíos a todo el país.",
-    images: ["/brand/brenki-basics-hero.webp"],
+      "Tres cortes esenciales 80/20 diseñados en Manta, Ecuador. Envíos a todo el país.",
+    images: ["/campaigns/og-brenki-essentials.jpg"],
   },
   robots: {
     index: true,
