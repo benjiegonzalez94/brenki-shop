@@ -35,6 +35,10 @@ export interface SiteHeaderProps {
   whatsappEnabled?: boolean;
   /** Número oficial de WhatsApp de la tienda. */
   whatsappPhone?: string;
+  /** Controla si se muestra la barra superior de anuncio configurable. */
+  announcementEnabled?: boolean;
+  /** Texto del anuncio superior proveniente de store_settings. */
+  announcementText?: string;
 }
 
 /**
@@ -45,6 +49,8 @@ export interface SiteHeaderProps {
 export function SiteHeader({
   whatsappEnabled = false,
   whatsappPhone = "",
+  announcementEnabled = true,
+  announcementText = "",
 }: SiteHeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -56,9 +62,11 @@ export function SiteHeader({
   const mobileWhatsAppUrl = showWhatsApp
     ? buildWhatsAppUrl(
         normalizedWhatsappPhone,
-        "Hola Brenki, quiero información sobre el catálogo de prendas oversize",
+        "Hola Brenki, quiero información sobre el catálogo de la tienda",
       )
     : null;
+  const resolvedAnnouncement =
+    announcementText.trim() || "MANTA, ECUADOR · ENVÍOS A TODO EL PAÍS";
 
   const cartCount = cart.totalQuantity;
   const favoritesCount = favoriteIds.length;
@@ -89,11 +97,13 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-40 w-full">
       {/* Barra superior de anuncio oficial */}
-      <div className="bg-bg-dark px-4 py-2 text-center text-text-inverse">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] sm:text-xs">
-          MANTA, ECUADOR · ENVÍOS A TODO EL PAÍS · CALIDAD OVERSIZE 80/20
-        </p>
-      </div>
+      {announcementEnabled && (
+        <div className="bg-bg-dark px-4 py-2 text-center text-text-inverse">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] sm:text-xs">
+            {resolvedAnnouncement}
+          </p>
+        </div>
+      )}
 
       {/* Barra principal de navegación */}
       <div className="border-b border-bg-dark/15 bg-bg-primary/95 backdrop-blur-sm">

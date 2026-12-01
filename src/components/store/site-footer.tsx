@@ -53,9 +53,9 @@ export function SiteFooter({
                 />
               </Link>
               <p className="max-w-sm text-sm leading-relaxed text-text-inverse/80">
-                Streetwear oversize minimalista diseñado en Manta, Ecuador.
-                Prendas esenciales con corte estructurado, cuello reforzado y
-                calidad pensada para durar.
+                Moda urbana minimalista y prendas esenciales desde Manta,
+                Ecuador. Calidad pensada para durar, con envíos seguros a todo
+                el país.
               </p>
             </div>
 
@@ -90,10 +90,10 @@ export function SiteFooter({
               </li>
               <li>
                 <Link
-                  href="/producto/camiseta-oversize-basica-brenki"
+                  href="/favoritos"
                   className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
                 >
-                  Oversize Básica
+                  Favoritos
                 </Link>
               </li>
               <li>
@@ -101,7 +101,7 @@ export function SiteFooter({
                   href="/#identidad"
                   className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
                 >
-                  Ficha técnica
+                  Identidad
                 </Link>
               </li>
               <li>

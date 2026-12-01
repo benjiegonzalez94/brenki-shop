@@ -140,44 +140,61 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
         freeShippingThresholdCents={settings.freeShippingThresholdCents}
       />
 
-      {/* 3. Ficha técnica estilo etiqueta textil Brenki + Tarifas de envío y pagos en Ecuador */}
+      {/* 3. Ficha técnica textil (solo si el producto tiene composición o cuidados) + Logística y pagos */}
       <section
         aria-labelledby="technical-specs-heading"
         className="border-t border-bg-dark/15 pt-12 sm:pt-14"
       >
-        <div className="mb-8 max-w-2xl space-y-2">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
-            ESPECIFICACIÓN TEXTIL &amp; LOGÍSTICA ECUADOR
-          </p>
-          <h2
-            id="technical-specs-heading"
-            className="font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
-          >
-            Etiqueta oficial de cuidado, envíos y métodos de pago
-          </h2>
-        </div>
+        {(() => {
+          const hasCareLabel =
+            Boolean(product.composition?.trim()) ||
+            product.careInstructions.length > 0;
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Etiqueta oficial Brenki */}
-          <div className="space-y-3 lg:col-span-6">
-            <BrenkiCareLabel
-              size={defaultCareSize}
-              availableSizes={product.availableSizes}
-              careInstructions={product.careInstructions}
-              composition={
-                product.composition ?? "80% ALGODÓN · 20% POLIÉSTER"
-              }
-              origin={settings.originBadge || "MADE IN ECUADOR"}
-              tone="light"
-            />
-            <p className="font-mono text-xs leading-relaxed text-text-secondary">
-              Seguir las instrucciones oficiales de lavado conserva el tono
-              original, el gramaje del tejido y la firmeza del cuello reforzado.
-            </p>
-          </div>
+          return (
+            <>
+              <div className="mb-8 max-w-2xl space-y-2">
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
+                  {hasCareLabel
+                    ? "ESPECIFICACIÓN TEXTIL & LOGÍSTICA ECUADOR"
+                    : "LOGÍSTICA & PAGOS ECUADOR"}
+                </p>
+                <h2
+                  id="technical-specs-heading"
+                  className="font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
+                >
+                  {hasCareLabel
+                    ? "Etiqueta oficial de cuidado, envíos y métodos de pago"
+                    : "Tarifas de envío y métodos de pago"}
+                </h2>
+              </div>
 
-          {/* Resumen de tarifas de envío en Ecuador y métodos de pago */}
-          <div className="space-y-5 lg:col-span-6">
+              <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+                {/* Etiqueta oficial del producto (solo cuando aplica composición/cuidados) */}
+                {hasCareLabel && (
+                  <div className="space-y-3 lg:col-span-6">
+                    <BrenkiCareLabel
+                      size={defaultCareSize}
+                      availableSizes={product.availableSizes}
+                      careInstructions={product.careInstructions}
+                      composition={product.composition ?? ""}
+                      origin={settings.originBadge || "MADE IN ECUADOR"}
+                      tone="light"
+                    />
+                    <p className="font-mono text-xs leading-relaxed text-text-secondary">
+                      Seguir las instrucciones de cuidado conserva el tono, el
+                      tejido y la forma original de esta prenda.
+                    </p>
+                  </div>
+                )}
+
+                {/* Resumen de tarifas de envío en Ecuador y métodos de pago */}
+                <div
+                  className={
+                    hasCareLabel
+                      ? "space-y-5 lg:col-span-6"
+                      : "grid grid-cols-1 gap-5 lg:col-span-12 lg:grid-cols-2"
+                  }
+                >
             {/* Tarjeta de envíos por zona */}
             <article className="border border-bg-dark/25 bg-bg-surface p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3 border-b border-bg-dark/15 pb-3.5">
@@ -275,9 +292,12 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
                   rastreo.
                 </span>
               </p>
-            </article>
-          </div>
-        </div>
+              </article>
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </section>
 
       {/* 4. Cuadrícula de productos relacionados cuando existen más prendas */}

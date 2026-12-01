@@ -118,6 +118,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader
             whatsappEnabled={storeSettings.whatsappEnabled}
             whatsappPhone={storeSettings.whatsapp}
+            announcementEnabled={storeSettings.announcementEnabled}
+            announcementText={storeSettings.announcementText}
           />
 
           <main
