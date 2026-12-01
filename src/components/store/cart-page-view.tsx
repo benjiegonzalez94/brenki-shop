@@ -591,19 +591,26 @@ export function CartPageView({
           </div>
         ) : null}
 
-        {/* CTA primario de pedido con todo el desglose */}
+        {/* CTA primario hacia /checkout y opción secundaria rápida por WhatsApp */}
         <div className="space-y-2.5">
+          <Link
+            href="/checkout"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-bg-dark px-5 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+          >
+            <span>
+              Ir a finalizar compra · {formatUsdFromCents(estimatedTotalCents)}
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+
           <a
             href={whatsappOrderHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-bg-dark px-5 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/45"
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Finalizar pedido por WhatsApp ·{" "}
-              {formatUsdFromCents(estimatedTotalCents)}
-            </span>
+            <span>Pedido rápido por WhatsApp</span>
           </a>
 
           <Link

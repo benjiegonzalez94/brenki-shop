@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowRight,
   Heart,
   MessageCircle,
   Minus,
@@ -488,18 +489,14 @@ export function CartDrawer() {
                 </p>
 
                 <div className="flex flex-col gap-2.5 pt-1">
-                  <a
-                    href={whatsappOrderHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href="/checkout"
+                    onClick={closeCart}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-bg-dark px-5 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
                   >
-                    <MessageCircle
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>Finalizar pedido por WhatsApp</span>
-                  </a>
+                    <span>Finalizar compra</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
 
                   <Link
                     href="/carrito"
@@ -508,6 +505,19 @@ export function CartDrawer() {
                   >
                     Ver bolsa completa y calcular envío
                   </Link>
+
+                  <a
+                    href={whatsappOrderHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark/30 bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:border-bg-dark hover:bg-bg-primary"
+                  >
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Pedido rápido por WhatsApp</span>
+                  </a>
                 </div>
               </div>
             ) : null}
