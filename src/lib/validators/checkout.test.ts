@@ -14,6 +14,7 @@ function buildValidOrderPayload() {
     shippingZone: "manta" as const,
     shippingAddress: {
       recipientName: "Carlos Mendoza",
+      recipientIdNumber: "1312345678",
       phone: "+593 99 123 4567",
       province: "manabi",
       city: "Manta",

@@ -349,6 +349,11 @@ export function OrdersManager({ initialOrders }: OrdersManagerProps) {
                       {order.shippingAddress.recipientName} ·{" "}
                       {order.shippingAddress.phone}
                     </p>
+                    {order.shippingAddress.recipientIdNumber ? (
+                      <p className="font-mono text-[#0D0D0D]">
+                        Cédula / RUC: {order.shippingAddress.recipientIdNumber}
+                      </p>
+                    ) : null}
                     <p className="text-[#0D0D0D]">
                       {order.shippingAddress.streetAddress},{" "}
                       {order.shippingAddress.city},{" "}

@@ -60,6 +60,7 @@ export interface PlaceOrderInput {
   shippingZone: ShippingZone;
   shippingAddress: {
     recipientName: string;
+    recipientIdNumber: string;
     phone: string;
     province: string;
     city: string;

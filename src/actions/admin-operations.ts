@@ -368,6 +368,10 @@ export async function getAdminOrdersAction(): Promise<
         adminNotes: order.admin_notes,
         shippingAddress: {
           recipientName,
+          recipientIdNumber: readString(addr, [
+            "recipientIdNumber",
+            "recipient_id_number",
+          ]),
           phone: readString(addr, ["phone"]),
           province: readString(addr, ["province"]),
           city: readString(addr, ["city"]),

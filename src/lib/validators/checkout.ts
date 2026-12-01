@@ -125,6 +125,15 @@ export const checkoutShippingAddressSchema = z.object({
           "El nombre del destinatario no puede superar los 100 caracteres.",
         ),
     ),
+  recipientIdNumber: z
+    .string({
+      error: "Ingresa el número de cédula o RUC de quien recibe el pedido.",
+    })
+    .transform((value) => sanitizeAccountText(value).replace(/[\s-]+/g, ""))
+    .refine(
+      (value) => /^\d{10}(\d{3})?$/.test(value),
+      "Ingresa una cédula ecuatoriana válida (10 dígitos) o RUC (13 dígitos).",
+    ),
   phone: z
     .string({ error: "Ingresa un teléfono de contacto válido para la entrega." })
     .transform(sanitizeAccountText)

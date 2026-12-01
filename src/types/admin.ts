@@ -181,6 +181,7 @@ export interface AdminOrderItem {
   adminNotes: string | null;
   shippingAddress: {
     recipientName: string;
+    recipientIdNumber: string;
     phone: string;
     province: string;
     city: string;

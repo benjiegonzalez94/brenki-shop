@@ -813,6 +813,7 @@ export async function placeOrderAction(
 
     const rpcShippingAddress: Json = {
       recipient_name: shippingAddress.recipientName,
+      recipient_id_number: shippingAddress.recipientIdNumber,
       phone: shippingAddress.phone,
       province: shippingAddress.province,
       city: shippingAddress.city,

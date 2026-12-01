@@ -142,6 +142,7 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
   const [recipientName, setRecipientName] = useState<string>(
     defaultAddress?.recipientName || context.user.fullName || "",
   );
+  const [recipientIdNumber, setRecipientIdNumber] = useState<string>("");
   const [phone, setPhone] = useState<string>(
     defaultAddress?.phone || context.user.phone || "",
   );
@@ -303,6 +304,13 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
       setFormError("Ingresa el nombre completo de quien recibe el pedido.");
       return;
     }
+    const cleanedIdNumber = recipientIdNumber.replace(/[\s-]+/g, "");
+    if (!/^\d{10}(\d{3})?$/.test(cleanedIdNumber)) {
+      setFormError(
+        "Ingresa un número de cédula ecuatoriana válido (10 dígitos) o RUC (13 dígitos) para el envío.",
+      );
+      return;
+    }
     if (!phone.trim() || phone.trim().length < 7) {
       setFormError(
         "Ingresa un número de teléfono o WhatsApp válido para coordinar la entrega.",
@@ -335,6 +343,7 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
         shippingZone,
         shippingAddress: {
           recipientName: recipientName.trim(),
+          recipientIdNumber: cleanedIdNumber,
           phone: phone.trim(),
           province: province.trim(),
           city: city.trim(),
@@ -507,6 +516,30 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
                   placeholder="Ej. María Fernanda Zambrano"
                   className="min-h-11 w-full border border-bg-dark/30 bg-bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-brand-ocean focus:outline-none focus:ring-2 focus:ring-brand-ocean/25"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="checkout-recipient-id"
+                  className="block text-xs font-semibold text-text-primary"
+                >
+                  Cédula / RUC <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="checkout-recipient-id"
+                  name="recipientIdNumber"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={13}
+                  value={recipientIdNumber}
+                  onChange={(e) => setRecipientIdNumber(e.target.value)}
+                  placeholder="Ej. 1312345678"
+                  className="min-h-11 w-full border border-bg-dark/30 bg-bg-surface px-3.5 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-brand-ocean focus:outline-none focus:ring-2 focus:ring-brand-ocean/25"
+                />
+                <p className="text-[11px] text-text-secondary">
+                  Requerido para guía de envío (Servientrega / entrega local).
+                </p>
               </div>
 
               <div className="space-y-1.5">
