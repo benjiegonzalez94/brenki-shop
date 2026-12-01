@@ -6,6 +6,7 @@ import {
   normalizeHexColor,
   shouldUseDarkContrastInk,
 } from "@/components/store/color-swatch-utils";
+import { FavoriteToggleButton } from "@/components/store/favorite-toggle-button";
 import { cn } from "@/lib/utils/cn";
 import { formatUsdFromCents } from "@/lib/utils/currency";
 import type { CatalogProductSummary } from "@/types/catalog";
@@ -67,10 +68,10 @@ export function ProductCard({
 
   return (
     <article className="group relative flex h-full flex-col border border-bg-dark/15 bg-bg-surface transition-colors hover:border-bg-dark">
-      {/* Marco vertical 4:5 con insignias editoriales e imagen optimizada */}
+      {/* Marco vertical 4:5 con insignias editoriales, botón de favoritos e imagen optimizada */}
       <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-bg-dark/15 bg-bg-editorial/35">
-        {/* Insignia superior con jerarquía clara: Agotado > Descuento > Destacado */}
-        <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
+        {/* Insignia superior con jerarquía clara: Agotado > Descuento > Destacado (con margen derecho para no chocar con favoritos) */}
+        <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-4.25rem)] flex-wrap gap-1.5">
           {!product.inStock ? (
             <span className="border border-bg-dark bg-bg-surface px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-text-primary">
               AGOTADO
@@ -85,6 +86,13 @@ export function ProductCard({
             </span>
           ) : null}
         </div>
+
+        {/* Botón independiente de favoritos (fuera de Link para cumplir HTML5 y WCAG 4.1.2) */}
+        <FavoriteToggleButton
+          productId={product.id}
+          productName={product.name}
+          className="absolute top-2.5 right-2.5 z-10"
+        />
 
         {/* Enlace visual sobre la imagen excluido del orden de tabulación para evitar doble foco */}
         <Link

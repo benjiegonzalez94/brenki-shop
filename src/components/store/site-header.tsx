@@ -2,7 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import {
+  Heart,
+  Menu,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  User,
+  X,
+} from "lucide-react";
+import { useShopSession } from "@/components/providers/shop-session-provider";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
@@ -22,41 +31,34 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: "Contacto", href: "/#contacto" },
 ];
 
-type StoreActionKey = "account" | "wishlist" | "cart";
-
-const ACTION_FEEDBACK: Record<StoreActionKey, string> = {
-  account:
-    "El acceso a tu cuenta y seguimiento de pedidos se habilitará en la Fase 3. Ya puedes explorar el catálogo en vivo en la Tienda.",
-  wishlist:
-    "Tu lista de favoritos sincronizada se conectará a tu cuenta en la Fase 3. Explora los colores y tallas disponibles en Tienda.",
-  cart: "El checkout en línea está en preparación para la Fase 3. Hoy puedes revisar inventario real en Tienda y pedir directo por WhatsApp.",
-};
-
 const MOBILE_WHATSAPP_URL = buildWhatsAppUrl(
   "0979612674",
   "Hola Brenki, quiero información sobre el catálogo de prendas oversize",
 );
 
-const NOTICE_WHATSAPP_URL = buildWhatsAppUrl(
-  "0979612674",
-  "Hola Brenki, deseo realizar un pedido de prendas Oversize",
-);
-
 /**
  * Encabezado global accesible de Brenki Shop.
- * Incluye barra superior de anuncio, enlace principal a `/tienda`, búsqueda rápida,
- * acciones con objetivos táctiles >= 44x44px y menú móvil operable por teclado.
+ * Conecta sesión activa, acceso administrativo, favoritos sincronizados y CartDrawer,
+ * conservando objetivos táctiles >= 44x44px y cero desbordamiento en 320px.
  */
 export function SiteHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeAction, setActiveAction] = useState<StoreActionKey | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Cantidad de artículos en la bolsa (se conectará al estado persistente en Fase 3)
-  const cartCount = 0;
-  const activeNotice = activeAction ? ACTION_FEEDBACK[activeAction] : null;
+  const { user, cart, isCartOpen, openCart, favoriteIds } = useShopSession();
 
-  // Cierra el menú móvil o el aviso informativo al presionar la tecla Escape
+  const cartCount = cart.totalQuantity;
+  const favoritesCount = favoriteIds.length;
+  const isAuthenticated = Boolean(user);
+  const isAdmin = user?.role === "admin";
+
+  const accountHref = isAuthenticated ? "/cuenta" : "/login";
+  const accountLabel = isAuthenticated
+    ? `Mi cuenta (${user?.fullName || user?.email})`
+    : "Iniciar sesión o crear cuenta";
+  const favoritesHref = isAuthenticated ? "/cuenta/favoritos" : "/favoritos";
+
+  // Cierra el menú móvil al presionar la tecla Escape y devuelve el foco al botón
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
@@ -64,18 +66,12 @@ export function SiteHeader() {
       if (isMobileMenuOpen) {
         setIsMobileMenuOpen(false);
         menuButtonRef.current?.focus();
-      } else if (activeAction) {
-        setActiveAction(null);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMenuOpen, activeAction]);
-
-  function handleActionClick(action: StoreActionKey) {
-    setActiveAction((prev) => (prev === action ? null : action));
-  }
+  }, [isMobileMenuOpen]);
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -88,19 +84,19 @@ export function SiteHeader() {
 
       {/* Barra principal de navegación */}
       <div className="border-b border-bg-dark/15 bg-bg-primary/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:h-18 sm:gap-4 sm:px-6 lg:px-8">
           {/* Logotipo principal enlazado al inicio */}
           <Link
             href="/"
             aria-label="BRENKI — Ir a la página de inicio"
-            className="inline-flex min-h-11 items-center py-2 transition-opacity hover:opacity-80"
+            className="inline-flex min-h-11 shrink-0 items-center py-2 transition-opacity hover:opacity-80"
           >
             <BrandLogo
               variant="wordmark"
               tone="dark"
               decorative
               sizes="(max-width: 640px) 128px, 152px"
-              className="h-6 w-auto sm:h-7"
+              className="h-5.5 w-auto sm:h-7"
             />
           </Link>
 
@@ -125,8 +121,23 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          {/* Exploración directa + acciones del usuario + botón de menú móvil (>= 44x44px) */}
-          <div className="flex items-center gap-1">
+          {/* Acciones rápidas del usuario + botón de menú móvil (>= 44x44px, 0 overflow en 320px) */}
+          <div className="flex items-center gap-0.5 sm:gap-1">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                aria-label="Ir al panel de administración"
+                title="Panel Admin"
+                className="hidden min-h-11 items-center gap-1.5 border border-bg-dark bg-bg-surface px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-text-primary transition-colors hover:bg-bg-editorial/60 lg:inline-flex"
+              >
+                <ShieldCheck
+                  className="h-3.5 w-3.5 text-brand-ocean"
+                  aria-hidden="true"
+                />
+                <span>Admin</span>
+              </Link>
+            ) : null}
+
             <Link
               href="/tienda"
               aria-label="Buscar y filtrar prendas en la tienda"
@@ -136,43 +147,75 @@ export function SiteHeader() {
               <Search className="h-5 w-5" aria-hidden="true" />
             </Link>
 
-            <button
-              type="button"
-              onClick={() => handleActionClick("account")}
-              aria-pressed={activeAction === "account"}
-              aria-controls="store-status-notice"
-              aria-label="Mi cuenta (próximamente)"
-              title="Mi cuenta (próximamente)"
-              className="hidden h-11 w-11 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/5 hover:text-brand-ocean sm:inline-flex"
+            <Link
+              href={accountHref}
+              aria-label={accountLabel}
+              title={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"}
+              className="relative hidden h-11 w-11 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/5 hover:text-brand-ocean sm:inline-flex"
             >
               <User className="h-5 w-5" aria-hidden="true" />
-            </button>
+              {isAuthenticated ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full border border-bg-primary bg-brand-ocean"
+                />
+              ) : null}
+            </Link>
 
-            <button
-              type="button"
-              onClick={() => handleActionClick("wishlist")}
-              aria-pressed={activeAction === "wishlist"}
-              aria-controls="store-status-notice"
-              aria-label="Lista de favoritos (próximamente)"
-              title="Lista de favoritos (próximamente)"
-              className="hidden h-11 w-11 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/5 hover:text-brand-ocean sm:inline-flex"
+            <Link
+              href={favoritesHref}
+              aria-label={
+                favoritesCount > 0
+                  ? `Mis prendas favoritas, ${favoritesCount} ${
+                      favoritesCount === 1 ? "guardada" : "guardadas"
+                    }`
+                  : "Mis prendas favoritas"
+              }
+              title="Mis favoritos"
+              className="relative hidden h-11 w-11 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/5 hover:text-brand-ocean sm:inline-flex"
             >
-              <Heart className="h-5 w-5" aria-hidden="true" />
-            </button>
+              <Heart
+                className={cn(
+                  "h-5 w-5",
+                  favoritesCount > 0
+                    ? "fill-brand-flame-text text-brand-flame-text"
+                    : undefined,
+                )}
+                aria-hidden="true"
+              />
+              {favoritesCount > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-bg-dark px-1 font-mono text-[10px] font-medium leading-none text-text-inverse"
+                >
+                  {favoritesCount}
+                </span>
+              ) : null}
+            </Link>
 
             <button
               type="button"
-              onClick={() => handleActionClick("cart")}
-              aria-pressed={activeAction === "cart"}
-              aria-controls="store-status-notice"
-              aria-label={`Bolsa de compras (próximamente), ${cartCount} artículos`}
-              title="Bolsa de compras (próximamente)"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                openCart();
+              }}
+              aria-expanded={isCartOpen}
+              aria-haspopup="dialog"
+              aria-label={`Abrir bolsa de compras, ${cartCount} ${
+                cartCount === 1 ? "artículo" : "artículos"
+              }`}
+              title="Bolsa de compras"
               className="relative inline-flex h-11 w-11 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/5 hover:text-brand-ocean"
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
               <span
                 aria-hidden="true"
-                className="absolute top-1.5 right-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-bg-dark px-1 font-mono text-[10px] font-medium leading-none text-text-inverse"
+                className={cn(
+                  "absolute top-1.5 right-1.5 inline-flex h-4 min-w-4 items-center justify-center px-1 font-mono text-[10px] font-medium leading-none",
+                  cartCount > 0
+                    ? "bg-brand-ocean text-bg-surface"
+                    : "bg-bg-dark text-text-inverse",
+                )}
               >
                 {cartCount}
               </span>
@@ -236,35 +279,48 @@ export function SiteHeader() {
             ))}
 
             <div className="mt-3 flex flex-col gap-2.5 border-t border-bg-dark/15 pt-4 pb-2">
-              <div className="grid grid-cols-2 gap-2 sm:hidden">
-                <button
-                  type="button"
-                  aria-pressed={activeAction === "account"}
-                  aria-controls="store-status-notice"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleActionClick("account");
-                  }}
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href={accountHref}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className="inline-flex min-h-11 items-center justify-center gap-2 border border-bg-dark/25 bg-bg-primary px-3 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/60"
                 >
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Mi cuenta</span>
-                </button>
+                  <span className="truncate">
+                    {isAuthenticated ? "Mi cuenta" : "Ingresar"}
+                  </span>
+                </Link>
 
-                <button
-                  type="button"
-                  aria-pressed={activeAction === "wishlist"}
-                  aria-controls="store-status-notice"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleActionClick("wishlist");
-                  }}
+                <Link
+                  href={favoritesHref}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className="inline-flex min-h-11 items-center justify-center gap-2 border border-bg-dark/25 bg-bg-primary px-3 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/60"
                 >
-                  <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Favoritos</span>
-                </button>
+                  <Heart
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      favoritesCount > 0
+                        ? "fill-brand-flame-text text-brand-flame-text"
+                        : undefined,
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">
+                    Favoritos{favoritesCount > 0 ? ` (${favoritesCount})` : ""}
+                  </span>
+                </Link>
               </div>
+
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 border border-brand-ocean bg-bg-surface px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brand-ocean transition-colors hover:bg-bg-primary"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Panel de Administración</span>
+                </Link>
+              ) : null}
 
               <Link
                 href="/tienda"
@@ -290,52 +346,6 @@ export function SiteHeader() {
             </div>
           </nav>
         </div>
-      </div>
-
-      {/* Región aria-live montada permanentemente para anunciar avisos en lectores de pantalla */}
-      <div
-        id="store-status-notice"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className={cn(
-          activeNotice
-            ? "border-b border-bg-dark/15 bg-bg-editorial text-text-primary"
-            : "sr-only",
-        )}
-      >
-        {activeNotice ? (
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-            <p className="text-xs leading-relaxed sm:text-sm">
-              {activeNotice}{" "}
-              <Link
-                href="/tienda"
-                onClick={() => setActiveAction(null)}
-                className="font-semibold text-text-primary underline decoration-bg-dark/60 decoration-2 underline-offset-4 hover:decoration-bg-dark"
-              >
-                Ir a Tienda
-              </Link>{" "}
-              o{" "}
-              <a
-                href={NOTICE_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-text-primary underline decoration-bg-dark/60 decoration-2 underline-offset-4 hover:decoration-bg-dark"
-              >
-                pedir por WhatsApp
-              </a>
-              .
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveAction(null)}
-              aria-label="Cerrar aviso informativo"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-text-primary transition-colors hover:bg-bg-dark/10"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
       </div>
     </header>
   );

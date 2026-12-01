@@ -4,6 +4,8 @@ import {
   Plus_Jakarta_Sans,
   Space_Grotesk,
 } from "next/font/google";
+import { ShopSessionProvider } from "@/components/providers/shop-session-provider";
+import { CartDrawer } from "@/components/store/cart-drawer";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { getMetadataBaseUrl } from "@/lib/env";
@@ -100,21 +102,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col bg-bg-primary font-sans text-text-primary">
-        {/* Enlace de salto para usuarios de teclado y lectores de pantalla (WCAG 2.4.1) */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-bg-dark focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-text-inverse focus:outline-2 focus:outline-offset-2 focus:outline-brand-ocean"
-        >
-          Saltar al contenido principal
-        </a>
+        <ShopSessionProvider>
+          {/* Enlace de salto para usuarios de teclado y lectores de pantalla (WCAG 2.4.1) */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-bg-dark focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-text-inverse focus:outline-2 focus:outline-offset-2 focus:outline-brand-ocean"
+          >
+            Saltar al contenido principal
+          </a>
 
-        <SiteHeader />
+          <SiteHeader />
 
-        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-          {children}
-        </main>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 focus:outline-none"
+          >
+            {children}
+          </main>
 
-        <SiteFooter />
+          <SiteFooter />
+          <CartDrawer />
+        </ShopSessionProvider>
       </body>
     </html>
   );

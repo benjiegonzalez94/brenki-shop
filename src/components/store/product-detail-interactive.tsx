@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Check,
@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
+import { useShopSession } from "@/components/providers/shop-session-provider";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import {
   isLightColorSwatch,
@@ -52,8 +53,8 @@ const CANONICAL_SIZE_ORDER: readonly ClothingSize[] = [
 const DEFAULT_BRENKI_PHONE = "0979612674";
 
 type FeedbackBannerState =
-  | { type: "bag"; message: string }
-  | { type: "wishlist"; message: string }
+  | { type: "bag"; tone: "success" | "error"; message: string }
+  | { type: "wishlist"; tone: "success" | "error"; message: string }
   | null;
 
 /**
@@ -113,7 +114,18 @@ export function ProductDetailInteractive({
   const [quantity, setQuantity] = useState<number>(1);
   const [feedbackBanner, setFeedbackBanner] =
     useState<FeedbackBannerState>(null);
-  const [isSavedPreview, setIsSavedPreview] = useState<boolean>(false);
+  const [isSavingFavorite, setIsSavingFavorite] = useState<boolean>(false);
+  const addToBagButtonRef = useRef<HTMLButtonElement>(null);
+
+  const {
+    addToCart,
+    openCart,
+    isMutatingCart,
+    isFavorite,
+    toggleFavorite,
+  } = useShopSession();
+
+  const isSavedInFavorites = isFavorite(product.id);
 
   // Lista ordenada de todas las tallas presentes en las variantes activas del producto
   const orderedSizes = useMemo<ClothingSize[]>(() => {
@@ -210,10 +222,6 @@ export function ProductDetailInteractive({
   const qualifiesForFreeShipping =
     freeShippingThresholdCents > 0 &&
     lineTotalCents >= freeShippingThresholdCents;
-  const remainingForFreeShippingCents = Math.max(
-    0,
-    freeShippingThresholdCents - lineTotalCents,
-  );
 
   // Mensaje prellenado exacto para pedido inmediato por WhatsApp
   const whatsappMessage = isAvailable
@@ -282,28 +290,55 @@ export function ProductDetailInteractive({
     }
   }
 
-  function handleAddToBagPreview() {
-    if (!isAvailable || !activeVariant) return;
+  async function handleAddToBag() {
+    if (!isAvailable || !activeVariant || isMutatingCart) return;
 
-    const freeShipNote = qualifiesForFreeShipping
-      ? "¡Tu selección ya califica para envío gratis en todo el Ecuador!"
-      : `Te faltan ${formatUsdFromCents(remainingForFreeShippingCents)} para envío gratis nacional.`;
+    const result = await addToCart(activeVariant.id, safeQuantity);
+
+    if (!result.ok) {
+      setFeedbackBanner({
+        type: "bag",
+        tone: "error",
+        message: result.error.message,
+      });
+      return;
+    }
 
     setFeedbackBanner({
       type: "bag",
-      message: `Selección lista: ${safeQuantity} × ${product.name} (${selectedColorName}, talla ${formatSizeDisplay(effectiveSelectedSize)}, SKU ${activeVariant.sku}) — Subtotal ${formatUsdFromCents(lineTotalCents)}. El pago en línea se habilitará en la Fase 3 (Checkout); hoy puedes completar tu pedido al instante por WhatsApp. ${freeShipNote}`,
+      tone: "success",
+      message: `Agregado a tu bolsa: ${safeQuantity} × ${product.name} (${selectedColorName}, talla ${formatSizeDisplay(effectiveSelectedSize)}, SKU ${activeVariant.sku}).`,
     });
+
+    // Asegura que el botón disparador tenga el foco antes de abrir el CartDrawer para restaurarlo al cerrar
+    addToBagButtonRef.current?.focus();
+    openCart();
   }
 
-  function handleToggleWishlistPreview() {
-    const nextSaved = !isSavedPreview;
-    setIsSavedPreview(nextSaved);
-    setFeedbackBanner({
-      type: "wishlist",
-      message: nextSaved
-        ? `"${product.name}" marcada en tus favoritos de esta sesión. En la Fase 3 podrás sincronizar tus prendas guardadas en tu cuenta Brenki.`
-        : `"${product.name}" quitada de tus favoritos de esta sesión.`,
-    });
+  async function handleToggleWishlist() {
+    if (isSavingFavorite) return;
+    setIsSavingFavorite(true);
+    try {
+      const result = await toggleFavorite(product.id);
+      if (!result.ok) {
+        setFeedbackBanner({
+          type: "wishlist",
+          tone: "error",
+          message: result.error.message,
+        });
+        return;
+      }
+
+      setFeedbackBanner({
+        type: "wishlist",
+        tone: "success",
+        message: result.data.isFavorite
+          ? `"${product.name}" se guardó en tu lista de favoritos.`
+          : `"${product.name}" se quitó de tu lista de favoritos.`,
+      });
+    } finally {
+      setIsSavingFavorite(false);
+    }
   }
 
   const hasFitNotesInGuide = product.sizeGuide.some((row) =>
@@ -771,16 +806,19 @@ export function ProductDetailInteractive({
             </p>
 
             <button
+              ref={addToBagButtonRef}
               type="button"
-              disabled={!isAvailable}
-              onClick={handleAddToBagPreview}
+              disabled={!isAvailable || isMutatingCart}
+              onClick={() => void handleAddToBag()}
               className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 bg-bg-dark px-6 py-3 text-sm font-semibold tracking-wide text-text-inverse transition-colors hover:bg-bg-dark-elevated disabled:cursor-not-allowed disabled:bg-bg-dark/35"
             >
               <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                {isAvailable
-                  ? "Agregar a mi bolsa (Próxima fase: Checkout)"
-                  : "Variante agotada temporalmente"}
+                {!isAvailable
+                  ? "Variante agotada temporalmente"
+                  : isMutatingCart
+                    ? "Agregando a la bolsa..."
+                    : `Agregar a la bolsa · ${formatUsdFromCents(lineTotalCents)}`}
               </span>
             </button>
 
@@ -801,11 +839,12 @@ export function ProductDetailInteractive({
 
               <button
                 type="button"
-                aria-pressed={isSavedPreview}
-                onClick={handleToggleWishlistPreview}
+                disabled={isSavingFavorite}
+                aria-pressed={isSavedInFavorites}
+                onClick={() => void handleToggleWishlist()}
                 className={cn(
-                  "inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold transition-colors sm:col-span-4",
-                  isSavedPreview
+                  "inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-60 sm:col-span-4",
+                  isSavedInFavorites
                     ? "border-bg-dark bg-bg-editorial text-text-primary"
                     : "border-bg-dark/35 bg-bg-surface text-text-primary hover:border-bg-dark hover:bg-bg-primary",
                 )}
@@ -813,12 +852,14 @@ export function ProductDetailInteractive({
                 <Heart
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    isSavedPreview ? "fill-current text-brand-flame-text" : undefined,
+                    isSavedInFavorites
+                      ? "fill-current text-brand-flame-text"
+                      : undefined,
                   )}
                   aria-hidden="true"
                 />
                 <span>
-                  {isSavedPreview ? "Guardado" : "Guardar en favoritos"}
+                  {isSavedInFavorites ? "Guardado" : "Guardar en favoritos"}
                 </span>
               </button>
             </div>
@@ -830,7 +871,9 @@ export function ProductDetailInteractive({
               aria-atomic="true"
               className={cn(
                 feedbackBanner
-                  ? "border border-bg-dark bg-bg-editorial/65 p-3.5 text-xs leading-relaxed text-text-primary sm:text-sm"
+                  ? feedbackBanner.tone === "error"
+                    ? "border border-brand-flame-text/45 bg-bg-surface p-3.5 text-xs font-medium leading-relaxed text-brand-flame-text sm:text-sm"
+                    : "border border-bg-dark bg-bg-editorial/65 p-3.5 text-xs leading-relaxed text-text-primary sm:text-sm"
                   : "sr-only",
               )}
             >
