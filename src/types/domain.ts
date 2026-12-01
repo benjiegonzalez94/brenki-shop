@@ -76,7 +76,11 @@ export type ShippingZone = "manta" | "manabi" | "national";
  * Tipos de descuento soportados por cupones y campañas promocionales (`public.promotions.discount_type`).
  * Los montos fijos se expresan siempre en centavos enteros de dólar USD (`fixed_cents`).
  */
-export type DiscountType = "percentage" | "fixed_cents" | "free_shipping";
+export type DiscountType =
+  | "percentage"
+  | "fixed_cents"
+  | "free_shipping"
+  | "bundle_price";
 
 /**
  * Tallas válidas para variantes vendibles en `public.product_variants.size`.

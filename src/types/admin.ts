@@ -144,6 +144,8 @@ export interface AdminPromotionItem {
   description: string | null;
   discountType: DiscountType;
   discountValue: number;
+  bundleQuantity: number | null;
+  appliesToProductId: string | null;
   minOrderCents: number;
   maxUses: number | null;
   currentUses: number;

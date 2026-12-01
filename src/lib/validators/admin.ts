@@ -185,13 +185,36 @@ export const adminPromotionSchema = z
       .max(500, "La descripción no puede superar los 500 caracteres.")
       .nullable()
       .optional(),
-    discountType: z.enum(["percentage", "fixed_cents", "free_shipping"], {
-      message: "Selecciona un tipo de descuento válido.",
-    }),
+    discountType: z.enum(
+      ["percentage", "fixed_cents", "free_shipping", "bundle_price"],
+      {
+        message: "Selecciona un tipo de descuento válido.",
+      },
+    ),
     discountValue: z
       .number()
       .int("El valor de descuento debe ser un número entero.")
       .min(0, "El valor de descuento no puede ser negativo."),
+    bundleQuantity: z
+      .number()
+      .int("La cantidad del pack debe ser un número entero.")
+      .min(2, "Un pack promocional debe requerir al menos 2 unidades.")
+      .max(50, "La cantidad del pack no puede superar 50 unidades.")
+      .nullable()
+      .optional(),
+    appliesToProductId: z
+      .string()
+      .trim()
+      .transform((value) => (value.length === 0 ? null : value))
+      .nullable()
+      .optional()
+      .refine(
+        (value) =>
+          value === null ||
+          value === undefined ||
+          z.string().uuid().safeParse(value).success,
+        "El producto seleccionado para la promoción no es válido.",
+      ),
     minOrderCents: z
       .number()
       .int("El pedido mínimo debe ser un número entero en centavos.")
@@ -244,6 +267,24 @@ export const adminPromotionSchema = z
     {
       message: "El descuento fijo en centavos debe ser mayor a 0.",
       path: ["discountValue"],
+    },
+  )
+  .refine(
+    (data) => {
+      if (data.discountType === "bundle_price") {
+        return (
+          data.discountValue > 0 &&
+          data.bundleQuantity !== null &&
+          data.bundleQuantity !== undefined &&
+          data.bundleQuantity >= 2
+        );
+      }
+      return true;
+    },
+    {
+      message:
+        "Para un pack promocional debes indicar al menos 2 unidades y un precio total mayor a $0.",
+      path: ["bundleQuantity"],
     },
   )
   .refine(

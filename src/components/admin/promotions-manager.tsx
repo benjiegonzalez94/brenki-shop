@@ -22,6 +22,7 @@ const DISCOUNT_TYPE_LABELS: Record<DiscountType, string> = {
   percentage: "Porcentaje (%)",
   fixed_cents: "Monto fijo (USD)",
   free_shipping: "Envío gratis",
+  bundle_price: "Pack por cantidad (ej. 3 por $X)",
 };
 
 interface PromotionFormState {
@@ -31,6 +32,8 @@ interface PromotionFormState {
   description: string;
   discountType: DiscountType;
   discountValueInput: string;
+  bundleQuantity: string;
+  appliesToProductId: string;
   minOrderUsd: string;
   maxUses: string;
   perUserLimit: string;
@@ -45,9 +48,11 @@ const EMPTY_FORM: PromotionFormState = {
   description: "",
   discountType: "percentage",
   discountValueInput: "10",
+  bundleQuantity: "3",
+  appliesToProductId: "",
   minOrderUsd: "0.00",
   maxUses: "",
-  perUserLimit: "1",
+  perUserLimit: "10",
   startsAt: "",
   endsAt: "",
   isActive: true,
@@ -69,6 +74,8 @@ function toDateTimeLocal(iso: string | null): string {
 export interface PromotionsManagerProps {
   /** Lista inicial de cupones y campañas promocionales. */
   initialPromotions: AdminPromotionItem[];
+  /** Productos del catálogo para restringir un pack a un producto específico. */
+  products?: Array<{ id: string; name: string }>;
 }
 
 /**
@@ -76,6 +83,7 @@ export interface PromotionsManagerProps {
  */
 export function PromotionsManager({
   initialPromotions,
+  products = [],
 }: PromotionsManagerProps) {
   const [promotions, setPromotions] =
     useState<AdminPromotionItem[]>(initialPromotions);
@@ -96,9 +104,13 @@ export function PromotionsManager({
       description: promo.description ?? "",
       discountType: promo.discountType,
       discountValueInput:
-        promo.discountType === "fixed_cents"
+        promo.discountType === "fixed_cents" ||
+        promo.discountType === "bundle_price"
           ? centsToUsdInput(promo.discountValue)
           : String(promo.discountValue),
+      bundleQuantity:
+        promo.bundleQuantity !== null ? String(promo.bundleQuantity) : "3",
+      appliesToProductId: promo.appliesToProductId ?? "",
       minOrderUsd: centsToUsdInput(promo.minOrderCents),
       maxUses: promo.maxUses !== null ? String(promo.maxUses) : "",
       perUserLimit: String(promo.perUserLimit),
@@ -118,16 +130,37 @@ export function PromotionsManager({
 
     if (form.discountType === "percentage") {
       discountValue = Math.round(Number(form.discountValueInput));
-    } else if (form.discountType === "fixed_cents") {
+    } else if (
+      form.discountType === "fixed_cents" ||
+      form.discountType === "bundle_price"
+    ) {
       const parsedCents = usdInputToCents(form.discountValueInput);
       if (parsedCents === null || parsedCents <= 0) {
         setFeedback({
           type: "error",
-          message: "Ingresa un descuento fijo válido en dólares (ej. 5.00).",
+          message:
+            form.discountType === "bundle_price"
+              ? "Ingresa un precio total válido para el pack en dólares (ej. 60.00)."
+              : "Ingresa un descuento fijo válido en dólares (ej. 5.00).",
         });
         return;
       }
       discountValue = parsedCents;
+    }
+
+    const bundleQuantityNumber =
+      form.discountType === "bundle_price"
+        ? Math.round(Number(form.bundleQuantity))
+        : null;
+    if (
+      form.discountType === "bundle_price" &&
+      (!bundleQuantityNumber || bundleQuantityNumber < 2)
+    ) {
+      setFeedback({
+        type: "error",
+        message: "La cantidad de prendas del pack debe ser al menos 2.",
+      });
+      return;
     }
 
     const maxUsesNumber =
@@ -142,6 +175,11 @@ export function PromotionsManager({
         description: form.description.trim() === "" ? null : form.description,
         discountType: form.discountType,
         discountValue,
+        bundleQuantity: bundleQuantityNumber,
+        appliesToProductId:
+          form.appliesToProductId.trim() === ""
+            ? null
+            : form.appliesToProductId.trim(),
         minOrderCents,
         maxUses: maxUsesNumber,
         perUserLimit: perUserLimitNumber,
@@ -318,14 +356,19 @@ export function PromotionsManager({
               <select
                 id="promo-type"
                 value={form.discountType}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextType = e.target.value as DiscountType;
                   setForm({
                     ...form,
-                    discountType: e.target.value as DiscountType,
+                    discountType: nextType,
                     discountValueInput:
-                      e.target.value === "free_shipping" ? "0" : "10",
-                  })
-                }
+                      nextType === "free_shipping"
+                        ? "0"
+                        : nextType === "bundle_price"
+                          ? "60.00"
+                          : "10",
+                  });
+                }}
                 className="mt-1 min-h-11 w-full border border-[#E0E0E0] bg-[#FFFFFF] px-3 text-sm text-[#0D0D0D]"
               >
                 {Object.entries(DISCOUNT_TYPE_LABELS).map(([key, label]) => (
@@ -344,7 +387,9 @@ export function PromotionsManager({
                 >
                   {form.discountType === "percentage"
                     ? "Porcentaje (1 a 100) *"
-                    : "Descuento fijo en USD *"}
+                    : form.discountType === "bundle_price"
+                      ? "Precio total del pack (USD) *"
+                      : "Descuento fijo en USD *"}
                 </label>
                 <input
                   id="promo-value"
@@ -360,6 +405,63 @@ export function PromotionsManager({
                   className="mt-1 min-h-11 w-full border border-[#E0E0E0] px-3 font-mono text-sm text-[#0D0D0D]"
                 />
               </div>
+            ) : null}
+
+            {form.discountType === "bundle_price" ? (
+              <>
+                <div>
+                  <label
+                    htmlFor="promo-bundle-qty"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#595959]"
+                  >
+                    Cantidad de prendas del pack *
+                  </label>
+                  <input
+                    id="promo-bundle-qty"
+                    type="number"
+                    min="2"
+                    max="50"
+                    step="1"
+                    required
+                    value={form.bundleQuantity}
+                    onChange={(e) =>
+                      setForm({ ...form, bundleQuantity: e.target.value })
+                    }
+                    placeholder="Ej. 3"
+                    className="mt-1 min-h-11 w-full border border-[#E0E0E0] px-3 font-mono text-sm text-[#0D0D0D]"
+                  />
+                  <p className="mt-1 text-[11px] text-[#595959]">
+                    Deja el código de cupón vacío para que se aplique
+                    automáticamente en el checkout.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="promo-product"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#595959]"
+                  >
+                    Aplica al producto
+                  </label>
+                  <select
+                    id="promo-product"
+                    value={form.appliesToProductId}
+                    onChange={(e) =>
+                      setForm({ ...form, appliesToProductId: e.target.value })
+                    }
+                    className="mt-1 min-h-11 w-full border border-[#E0E0E0] bg-[#FFFFFF] px-3 text-sm text-[#0D0D0D]"
+                  >
+                    <option value="">
+                      Cualquier producto (combinable en toda la tienda)
+                    </option>
+                    {products.map((product) => (
+                      <option key={product.id} value={product.id}>
+                        {product.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
             ) : null}
 
             <div>

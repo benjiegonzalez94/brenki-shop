@@ -122,6 +122,8 @@ export async function getAdminPromotionsAction(): Promise<
     description: p.description,
     discountType: p.discount_type as DiscountType,
     discountValue: p.discount_value,
+    bundleQuantity: p.bundle_quantity ?? null,
+    appliesToProductId: p.applies_to_product_id ?? null,
     minOrderCents: p.min_order_cents,
     maxUses: p.max_uses,
     currentUses: p.current_uses,
@@ -166,6 +168,9 @@ export async function saveAdminPromotionAction(
     discount_type: data.discountType,
     discount_value:
       data.discountType === "free_shipping" ? 0 : data.discountValue,
+    bundle_quantity:
+      data.discountType === "bundle_price" ? (data.bundleQuantity ?? null) : null,
+    applies_to_product_id: data.appliesToProductId ?? null,
     min_order_cents: data.minOrderCents,
     max_uses: data.maxUses ?? null,
     per_user_limit: data.perUserLimit,

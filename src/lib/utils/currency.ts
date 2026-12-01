@@ -106,6 +106,10 @@ export function calculateDiscountCents(
       // El envío gratis bonifica la tarifa de envío, no el subtotal de prendas.
       return 0;
 
+    case "bundle_price":
+      // Los packs por cantidad se calculan por línea de carrito en el servidor.
+      return 0;
+
     case "percentage": {
       if (normalizedDiscountValue > 100) {
         throw new RangeError(

@@ -115,6 +115,7 @@ const discountTypeSchema = z.enum([
   "percentage",
   "fixed_cents",
   "free_shipping",
+  "bundle_price",
 ]);
 
 const orderStatusSchema = z.enum([
@@ -623,11 +624,49 @@ export async function previewCheckoutAction(
     let appliedCouponCode: string | null = null;
     let couponMessage: string | null = null;
 
+    const computeBundleDiscount = (
+      appliesToProductId: string | null,
+      bundleQuantity: number | null,
+      bundlePriceCents: number,
+    ): { discount: number; packs: number } => {
+      if (!bundleQuantity || bundleQuantity < 2 || bundlePriceCents <= 0) {
+        return { discount: 0, packs: 0 };
+      }
+
+      const eligibleItems = cartResult.data.items.filter(
+        (item) =>
+          item.isAvailable &&
+          (appliesToProductId === null || item.productId === appliesToProductId),
+      );
+      const eligibleQty = eligibleItems.reduce(
+        (acc, item) => acc + item.quantity,
+        0,
+      );
+      const eligibleSubtotal = eligibleItems.reduce(
+        (acc, item) => acc + item.lineTotalCents,
+        0,
+      );
+
+      const packs = Math.floor(eligibleQty / bundleQuantity);
+      if (packs < 1 || eligibleQty <= 0) {
+        return { discount: 0, packs: 0 };
+      }
+
+      const normalPacksTotal = Math.round(
+        packs * bundleQuantity * (eligibleSubtotal / eligibleQty),
+      );
+      const discount = Math.min(
+        eligibleSubtotal,
+        Math.max(0, normalPacksTotal - packs * bundlePriceCents),
+      );
+      return { discount, packs };
+    };
+
     if (parsed.data.couponCode) {
       const { data: promo } = await supabase
         .from("promotions")
         .select(
-          "id, code, discount_type, discount_value, min_order_cents, max_uses, current_uses, per_user_limit, starts_at, ends_at, is_active",
+          "id, name, code, discount_type, discount_value, bundle_quantity, applies_to_product_id, min_order_cents, max_uses, current_uses, per_user_limit, starts_at, ends_at, is_active",
         )
         .eq("code", parsed.data.couponCode)
         .eq("is_active", true)
@@ -655,13 +694,27 @@ export async function previewCheckoutAction(
           couponMessage = "El cupón no tiene un tipo de descuento válido.";
         } else {
           const discountType: DiscountType = parsedDiscountType.data;
-          appliedCouponCode = promo.code;
 
           if (discountType === "free_shipping") {
+            appliedCouponCode = promo.code;
             shippingCents = 0;
             discountCents = 0;
             couponMessage = "Cupón aplicado: envío gratis en tu pedido.";
+          } else if (discountType === "bundle_price") {
+            const { discount, packs } = computeBundleDiscount(
+              promo.applies_to_product_id,
+              promo.bundle_quantity,
+              promo.discount_value,
+            );
+            if (packs < 1) {
+              couponMessage = `Agrega al menos ${promo.bundle_quantity ?? 2} unidades elegibles para activar este pack.`;
+            } else {
+              appliedCouponCode = promo.code;
+              discountCents = discount;
+              couponMessage = `Pack ${promo.name} aplicado (${packs} ${packs === 1 ? "pack" : "packs"}).`;
+            }
           } else {
+            appliedCouponCode = promo.code;
             discountCents = calculateDiscountCents(
               subtotalCents,
               discountType,
@@ -670,6 +723,45 @@ export async function previewCheckoutAction(
             couponMessage = `Cupón ${promo.code} aplicado correctamente.`;
           }
         }
+      }
+    } else {
+      // Sin cupón manual: evalúa promociones automáticas de pack (code IS NULL)
+      const { data: autoBundles } = await supabase
+        .from("promotions")
+        .select(
+          "id, name, discount_value, bundle_quantity, applies_to_product_id, min_order_cents, max_uses, current_uses, starts_at, ends_at",
+        )
+        .eq("is_active", true)
+        .is("code", null)
+        .eq("discount_type", "bundle_price");
+
+      const nowMs = Date.now();
+      let bestBundleMessage: string | null = null;
+
+      for (const bundle of autoBundles ?? []) {
+        if (bundle.starts_at && Date.parse(bundle.starts_at) > nowMs) continue;
+        if (bundle.ends_at && Date.parse(bundle.ends_at) < nowMs) continue;
+        if (
+          bundle.max_uses !== null &&
+          bundle.current_uses >= bundle.max_uses
+        ) {
+          continue;
+        }
+        if (subtotalCents < bundle.min_order_cents) continue;
+
+        const { discount, packs } = computeBundleDiscount(
+          bundle.applies_to_product_id,
+          bundle.bundle_quantity,
+          bundle.discount_value,
+        );
+        if (packs >= 1 && discount > discountCents) {
+          discountCents = discount;
+          bestBundleMessage = `Promo automática aplicada: ${bundle.name} (${packs} ${packs === 1 ? "pack" : "packs"}).`;
+        }
+      }
+
+      if (bestBundleMessage) {
+        couponMessage = bestBundleMessage;
       }
     }
 

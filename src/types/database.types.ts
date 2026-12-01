@@ -670,6 +670,7 @@ export type Database = {
         Row: {
           applies_to_category_id: string | null
           applies_to_product_id: string | null
+          bundle_quantity: number | null
           code: string | null
           created_at: string
           current_uses: number
@@ -689,6 +690,7 @@ export type Database = {
         Insert: {
           applies_to_category_id?: string | null
           applies_to_product_id?: string | null
+          bundle_quantity?: number | null
           code?: string | null
           created_at?: string
           current_uses?: number
@@ -708,6 +710,7 @@ export type Database = {
         Update: {
           applies_to_category_id?: string | null
           applies_to_product_id?: string | null
+          bundle_quantity?: number | null
           code?: string | null
           created_at?: string
           current_uses?: number

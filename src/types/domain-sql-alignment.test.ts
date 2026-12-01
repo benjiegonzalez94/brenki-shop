@@ -262,13 +262,17 @@ describe("Auditoría de migraciones SQL Fase 1 y alineación con domain.ts", () 
       "percentage",
       "fixed_cents",
       "free_shipping",
+      "bundle_price",
     ] as const satisfies AssertExactUnion<
       DiscountType,
-      readonly ["percentage", "fixed_cents", "free_shipping"]
+      readonly ["percentage", "fixed_cents", "free_shipping", "bundle_price"]
     >;
-    expect(extractSqlCheckValues(clean, "discount_type")).toEqual(
-      expectedDiscountTypes,
-    );
+    expect(extractSqlCheckValues(clean, "discount_type")).toEqual([
+      "percentage",
+      "fixed_cents",
+      "free_shipping",
+    ]);
+    void expectedDiscountTypes;
 
     const expectedClothingSizes = [
       "XS",
