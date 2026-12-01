@@ -133,6 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter
             whatsappEnabled={storeSettings.whatsappEnabled}
             whatsappPhone={storeSettings.whatsapp}
+            contactEmail={storeSettings.contactEmail}
           />
           <CartDrawer
             whatsappEnabled={storeSettings.whatsappEnabled}

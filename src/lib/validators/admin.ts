@@ -390,6 +390,16 @@ export const adminStoreSettingsSchema: z.ZodType<AdminStoreSettingsBundle> =
         .string()
         .trim()
         .max(25, "El número de WhatsApp es demasiado largo."),
+      contactEmail: z
+        .string()
+        .trim()
+        .max(160, "El correo electrónico de contacto es demasiado largo.")
+        .refine(
+          (value) =>
+            value.length === 0 || z.email().safeParse(value).success,
+          "Ingresa un correo electrónico de contacto válido.",
+        )
+        .default(""),
       instagram: z
         .string()
         .trim()

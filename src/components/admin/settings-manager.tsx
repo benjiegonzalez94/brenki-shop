@@ -48,6 +48,9 @@ export function SettingsManager({
     initialSettings.whatsappEnabled,
   );
   const [whatsapp, setWhatsapp] = useState(initialSettings.whatsapp);
+  const [contactEmail, setContactEmail] = useState(
+    initialSettings.contactEmail,
+  );
   const [instagram, setInstagram] = useState(initialSettings.instagram);
   const [shippingMantaUsd, setShippingMantaUsd] = useState(
     centsToUsdInput(initialSettings.shippingMantaCents),
@@ -123,6 +126,7 @@ export function SettingsManager({
         announcementText,
         whatsappEnabled,
         whatsapp,
+        contactEmail,
         instagram,
         shippingMantaCents,
         shippingManabiCents,
@@ -343,6 +347,27 @@ export function SettingsManager({
                 onChange={(e) => setInstagram(e.target.value)}
                 className="mt-1 min-h-11 w-full border border-[#E0E0E0] px-3 text-sm text-[#0D0D0D]"
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="set-contact-email"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#595959]"
+              >
+                Correo electrónico oficial (opcional)
+              </label>
+              <input
+                id="set-contact-email"
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="Ej. contacto@brenki.ec"
+                className="mt-1 min-h-11 w-full border border-[#E0E0E0] px-3 text-sm text-[#0D0D0D]"
+              />
+              <p className="mt-1 text-xs text-[#595959]">
+                Si lo configuras, aparecerá como canal de contacto oficial en el
+                pie de página de la tienda.
+              </p>
             </div>
           </div>
 

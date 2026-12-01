@@ -208,6 +208,7 @@ export interface AdminStoreSettingsBundle {
   announcementText: string;
   whatsappEnabled: boolean;
   whatsapp: string;
+  contactEmail: string;
   instagram: string;
   shippingMantaCents: number;
   shippingManabiCents: number;

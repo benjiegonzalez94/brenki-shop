@@ -177,6 +177,7 @@ export interface PublicStoreSettings {
   city: string;
   whatsappEnabled: boolean;
   whatsapp: string;
+  contactEmail: string;
   instagram: string;
   instagramUrl: string;
   originBadge: string;

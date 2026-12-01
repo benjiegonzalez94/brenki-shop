@@ -587,6 +587,7 @@ export async function getAdminStoreSettingsAction(): Promise<
       ),
       whatsappEnabled: readBoolean(storeInfo, "whatsapp_enabled", false),
       whatsapp: readString(storeInfo, ["whatsapp"], ""),
+      contactEmail: readString(storeInfo, ["contact_email"], ""),
       instagram: readString(storeInfo, ["instagram"], "@brenki.ec"),
       shippingMantaCents: readNumber(shippingRates, "manta", 200),
       shippingManabiCents: readNumber(shippingRates, "manabi", 400),
@@ -698,6 +699,7 @@ export async function saveAdminStoreSettingsAction(
         whatsapp_enabled: data.whatsappEnabled,
         whatsapp: data.whatsapp,
         whatsapp_international: whatsappInternational,
+        contact_email: data.contactEmail,
         instagram: data.instagram,
         instagram_url: `https://www.instagram.com/${instagramHandle}`,
         origin_badge: readString(

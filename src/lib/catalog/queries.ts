@@ -101,6 +101,7 @@ const DEFAULT_PUBLIC_STORE_SETTINGS: PublicStoreSettings = {
   city: "Manta, Manabí, Ecuador",
   whatsappEnabled: false,
   whatsapp: "",
+  contactEmail: "",
   instagram: "@brenki.ec",
   instagramUrl: "https://www.instagram.com/brenki.ec",
   originBadge: "MADE IN ECUADOR",
@@ -161,6 +162,7 @@ const storeInfoValueSchema = z.object({
       text: z.string().trim().optional(),
     })
     .optional(),
+  contact_email: z.string().trim().optional(),
 });
 
 const nonNegativeCentsSchema = z.number().int().min(0).max(100_000_000);
@@ -714,6 +716,7 @@ async function fetchPublicStoreSettingsCached(): Promise<PublicStoreSettings> {
     city: storeInfo?.city ?? fallback.city,
     whatsappEnabled,
     whatsapp,
+    contactEmail: storeInfo?.contact_email ?? fallback.contactEmail,
     instagram: storeInfo?.instagram ?? fallback.instagram,
     instagramUrl: storeInfo?.instagram_url ?? fallback.instagramUrl,
     originBadge: storeInfo?.origin_badge ?? fallback.originBadge,

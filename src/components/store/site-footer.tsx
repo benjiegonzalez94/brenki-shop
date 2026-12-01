@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { InstagramIcon } from "@/components/shared/instagram-icon";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
@@ -9,6 +9,8 @@ export interface SiteFooterProps {
   whatsappEnabled?: boolean;
   /** Número oficial de WhatsApp de la tienda. */
   whatsappPhone?: string;
+  /** Correo electrónico oficial de contacto de la tienda. */
+  contactEmail?: string;
 }
 
 /**
@@ -19,8 +21,10 @@ export interface SiteFooterProps {
 export function SiteFooter({
   whatsappEnabled = false,
   whatsappPhone = "",
+  contactEmail = "",
 }: SiteFooterProps) {
   const normalizedWhatsappPhone = whatsappPhone.trim();
+  const normalizedContactEmail = contactEmail.trim();
   const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
   const footerWhatsAppUrl = showWhatsApp
     ? buildWhatsAppUrl(
@@ -141,6 +145,20 @@ export function SiteFooter({
                       aria-hidden="true"
                     />
                     <span>WhatsApp: {normalizedWhatsappPhone}</span>
+                  </a>
+                </li>
+              ) : null}
+              {normalizedContactEmail ? (
+                <li>
+                  <a
+                    href={`mailto:${normalizedContactEmail}`}
+                    className="inline-flex min-h-11 items-center gap-3 break-all transition-colors hover:text-brand-pacific"
+                  >
+                    <Mail
+                      className="h-4 w-4 shrink-0 text-brand-pacific"
+                      aria-hidden="true"
+                    />
+                    <span>{normalizedContactEmail}</span>
                   </a>
                 </li>
               ) : null}
