@@ -14,6 +14,7 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { InstagramIcon } from "@/components/shared/instagram-icon";
 import { BasicsShowcase } from "@/components/store/basics-showcase";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
+import { CampaignCarousel } from "@/components/store/campaign-carousel";
 import { FeaturedProductsSkeleton } from "@/components/store/catalog-skeleton";
 import { ProductCard } from "@/components/store/product-card";
 import {
@@ -113,6 +114,9 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      {/* 0. Carrusel editorial oficial de campañas Brenki Essentials (3 cortes) */}
+      <CampaignCarousel />
+
       {/* 1. Hero split editorial */}
       <section
         id="inicio"
@@ -200,11 +204,10 @@ export default async function HomePage() {
             <figure className="border border-bg-dark bg-bg-surface">
               <div className="relative overflow-hidden bg-bg-editorial/40">
                 <Image
-                  src="/brand/brenki-basics-hero.webp"
-                  alt="Colección Brenki Basics — Camisetas oversize de cuello reforzado en 10 tonos oficiales"
+                  src="/products/oversize-pack-hero.webp"
+                  alt="Colección Brenki Essentials — Camisetas oversize de cuello reforzado en colores blanco, beige y negro"
                   width={1200}
                   height={1006}
-                  preload
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="h-auto w-full object-cover"
                 />
