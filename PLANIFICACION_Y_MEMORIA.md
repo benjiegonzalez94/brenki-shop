@@ -9,13 +9,13 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Proyecto** | Brenki Shop — E-commerce minimalista adaptativo (Manta, Ecuador) |
-| **Fase Actual** | **Fases 0, 1, 2 y 3 completadas al 100% en producción** → Listo para iniciar **Fase 4 (Panel de Administración `/admin`: Dashboard, Productos, Variantes, Stock, Promociones, Pedidos y Configuración)** |
+| **Fase Actual** | **Fases 0, 1, 2, 3 y 4 completadas al 100% en producción** → Listo para iniciar **Fase 5 (Checkout `/checkout`, Transferencia Bancaria con comprobante privado, PayPhone Ecuador y Notificaciones)** |
 | **Última Actualización** | 2026-11-30 |
-| **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, PPR, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` (72 tests) · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
+| **Stack Instalado** | Next.js `16.4.6` (Turbopack, `cacheComponents: true`, PPR, `src/proxy.ts`) · React `19.3.0` · Tailwind CSS `4.3.3` · TypeScript strict · Vitest `5` (86 tests) · Supabase SSR (`@supabase/ssr`) · Zod · Lucide · Sharp |
 | **Repositorio GitHub** | `https://github.com/benjiegonzalez94/brenki-shop` (rama `main` conectada y sincronizada) |
 | **Proyecto Vercel** | `brenki-shop` (`prj_AeH5nz9azN55FR5mSze0DANcTCkR`, team `ben-tic` / `team_9WXcxsflsw71DCUekaUMUBVU`) · Producción: `https://brenki-shop.vercel.app` |
 | **Proyecto Supabase (MCP Activo)** | `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, org `Brenki Shop` / `rigaugtpkuoklnulgqll`, `us-east-1`, PostgreSQL `17.12`) · URL y Publishable Key sincronizadas en Vercel y `.env.local` |
-| **Próximo Hito** | Ejecutar **Fase 4**: Panel `/admin` con triple protección (`proxy` + `requireAdmin()` + RLS), Dashboard KPIs, CRUD Productos/Variantes/Imágenes, Control Rápido de Stock, Promociones/Cupones, Gestión de Pedidos y Configuración de Tienda |
+| **Próximo Hito** | Ejecutar **Fase 5**: Checkout `/checkout` atómico (`create_order_atomic`), validación de cupones en servidor, Transferencia Bancaria Ecuador con carga a `payment-proofs`, adaptador PayPhone con webhook verificado y correos transaccionales |
 
 ### Protocolo de Ahorro de Tokens para Agentes
 1. **Inicio de sesión**: Leer únicamente la **Sección 0**, la **Sección 10 (Checklist de la fase activa)** y la **Sección 12 (Bitácora reciente)** antes de actuar.
@@ -392,13 +392,13 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 - [x] Implementar Perfil de Cliente (`/cuenta`): datos personales (teléfono y cédula/RUC Ecuador), libreta de direcciones (24 provincias + referencia obligatoria en `/cuenta/direcciones`) e historial de pedidos con cancelación atómica en `/cuenta/pedidos`.
 
 ### Fase 4 — Panel de Administración (`/admin`)
-- [ ] Implementar triple protección de acceso admin (`middleware`, `requireAdmin()`, RLS).
-- [ ] Construir Dashboard con métricas de ventas, pedidos pendientes y alertas de stock bajo.
-- [ ] Construir CRUD completo de Productos, Variantes (`Color × Talla`) e Imágenes con compresión WebP.
-- [ ] Construir vista de **Control Rápido de Stock** (móvil y desktop) + historial `inventory_logs`.
-- [ ] Construir módulo de **Promociones y Cupones** (porcentaje, monto fijo, envío gratis, vigencias y límites).
-- [ ] Construir módulo de **Gestión de Pedidos** (visor seguro de comprobantes, estados, guía de envío, botón rápido WhatsApp).
-- [ ] Construir gestión de Categorías, Marcas y Configuración de Tienda (envíos, IVA, bancos, banner).
+- [x] Implementar triple protección de acceso admin (`src/proxy.ts`, `requireAdmin()` / `requireAdminPage()` y RLS).
+- [x] Construir Dashboard `/admin` con métricas de ventas, pedidos pendientes y alertas de stock bajo.
+- [x] Construir CRUD completo de Productos, Variantes (`Color × Talla`) y subida de Imágenes a `product-images` en `/admin/productos`.
+- [x] Construir vista de **Control Rápido de Stock** en `/admin/stock` (móvil y desktop) + historial `inventory_logs`.
+- [x] Construir módulo de **Promociones y Cupones** en `/admin/promociones` (porcentaje, monto fijo, envío gratis, vigencias y límites).
+- [x] Construir módulo de **Gestión de Pedidos** en `/admin/pedidos` (visor seguro Signed URL de comprobantes, estados, guía de envío, cancelación atómica y botón rápido WhatsApp).
+- [x] Construir gestión de Categorías, Marcas y Configuración de Tienda (envíos, IVA Ecuador, bancos, banner) en `/admin/configuracion`.
 
 ### Fase 5 — Checkout, Pagos Seguros Ecuador y Notificaciones
 - [ ] Construir flujo completo de Checkout (`/checkout`) con recálculo 100% server-side y uso de `create_order_atomic`.
@@ -438,3 +438,4 @@ Durante todas las fases de implementación trabajaremos bajo un esquema multi-ag
 | 2026-11-29 | Fase 1 (Aplicada en Supabase + Vercel) | MCP de Supabase conectado a `BrenkiShop` (`ztdjsxvbckrdwhbsvzuh`, `us-east-1`, PG 17). Aplicadas 3 migraciones (`initial_schema_and_rls`, `storage_and_seed`, `harden_definer_privileges`), verificado 15/15 tablas con RLS, 40 variantes seed, `get_issues` limpio de exposición anónima, autogenerado `src/types/database.types.ts` y sincronizadas `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel y `.env.local`. | `supabase/migrations/20261129000003_harden_definer_privileges.sql`, `src/types/database.types.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, Vercel Env Vars | Fases 0 y 1 cerradas al 100%. Siguiente paso: Fase 2 (Storefront público conectado a Supabase). |
 | 2026-11-29 | Fase 2 (Storefront Público en Vivo) | Implementado catálogo dinámico `/tienda` y detalle `/producto/[slug]` con Next.js 16 Cache Components (`'use cache'` + PPR `<Suspense>`), cliente público stateless (`src/lib/supabase/public.ts`), motor de filtros/facetas (`src/lib/catalog/*`), guía de medidas oversize en cm, validación de orígenes de imagen Supabase y luminancia matemática WCAG 2.1 AA. | `src/types/catalog.ts`, `src/lib/supabase/public.ts`, `src/lib/catalog/*`, `src/components/store/*`, `src/app/tienda/page.tsx`, `src/app/producto/[slug]/*` | Auditado por `security-qa`: 7 suites / 57 tests PASS, `lint` PASS, `typecheck` PASS, `build` PASS (con y sin env vars para CI). Desplegado automáticamente a `https://brenki-shop.vercel.app`. |
 | 2026-11-30 | Fase 3 (Auth, Carrito Híbrido, Favoritos y `/cuenta`) | Implementados Auth SSR (`/login`, `/registro`, `/recuperar-clave`, `/actualizar-clave`, `/auth/callback`), Server Actions con Zod (`src/actions/*`, `src/lib/validators/*`), proveedor híbrido `ShopSessionProvider` (`localStorage` ↔ Supabase), `CartDrawer`, `/carrito`, `/favoritos` y panel `/cuenta` (perfil, libreta de direcciones de las 24 provincias de Ecuador e historial de pedidos con cancelación atómica). | `src/types/account.ts`, `src/lib/validators/*`, `src/actions/*`, `src/app/auth/callback/route.ts`, `src/app/(auth)/*`, `src/app/cuenta/*`, `src/app/carrito/page.tsx`, `src/app/favoritos/page.tsx`, `src/components/providers/*`, `src/components/account/*`, `src/components/store/cart-drawer.tsx` | Verificado: `lint` PASS (0 warnings), `typecheck` PASS, **8 suites / 72 tests PASS**, `next build` PASS (18/18 rutas Static/PPR). Desplegado automáticamente en `https://brenki-shop.vercel.app`. |
+| 2026-11-30 | Fase 4 (Panel de Administración `/admin`) | Implementado panel `/admin` completo con triple protección (`proxy.ts` + `requireAdmin()` + RLS), Dashboard KPIs, CRUD de productos/variantes/imágenes (`product-images`), control rápido de stock (`adjust_variant_stock` + `inventory_logs`), promociones/cupones, gestión de pedidos con visor seguro de comprobantes (`payment-proofs` Signed URL 60s) y configuración de tienda/marcas/categorías. | `src/types/admin.ts`, `src/lib/supabase/admin-guard.ts`, `src/lib/validators/admin*`, `src/actions/admin-*.ts`, `src/app/admin/**`, `src/components/admin/**` | Verificado: `lint` PASS (0 warnings), `typecheck` PASS, **9 suites / 86 tests PASS**, `next build` PASS (24/24 rutas Static/PPR). Desplegado automáticamente en `https://brenki-shop.vercel.app`. |
