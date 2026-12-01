@@ -32,6 +32,7 @@ interface AddressFormState {
   id?: string;
   label: string;
   recipientName: string;
+  recipientIdNumber: string;
   phone: string;
   province: string;
   city: string;
@@ -45,6 +46,7 @@ function createInitialFormState(makeDefault = false): AddressFormState {
   return {
     label: "Casa",
     recipientName: "",
+    recipientIdNumber: "",
     phone: "",
     province: ECUADOR_PROVINCES[0], // "Manabí" primero por defecto
     city: "Manta",
@@ -89,6 +91,7 @@ export function AddressBookManager({
       id: address.id,
       label: address.label,
       recipientName: address.recipientName,
+      recipientIdNumber: address.recipientIdNumber ?? "",
       phone: address.phone,
       province: address.province || ECUADOR_PROVINCES[0],
       city: address.city,
@@ -118,6 +121,11 @@ export function AddressBookManager({
     }
     if (formState.recipientName.trim().length < 2) {
       nextErrors.recipientName = "Ingresa el nombre completo de quien recibe.";
+    }
+    const cleanedIdNumber = formState.recipientIdNumber.replace(/[\s-]+/g, "");
+    if (!/^\d{10}(\d{3})?$/.test(cleanedIdNumber)) {
+      nextErrors.recipientIdNumber =
+        "Ingresa una cédula ecuatoriana (10 dígitos) o RUC (13 dígitos).";
     }
     if (formState.phone.trim().length < 7) {
       nextErrors.phone = "Ingresa un teléfono válido en Ecuador.";
@@ -153,6 +161,7 @@ export function AddressBookManager({
       id: formState.id,
       label: formState.label.trim(),
       recipientName: formState.recipientName.trim(),
+      recipientIdNumber: formState.recipientIdNumber.replace(/[\s-]+/g, ""),
       phone: formState.phone.trim(),
       province: formState.province.trim(),
       city: formState.city.trim(),
@@ -424,6 +433,51 @@ export function AddressBookManager({
                     className="text-xs font-medium text-brand-flame-text"
                   >
                     {fieldErrors.recipientName}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Cédula / RUC del destinatario */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="addr-recipient-id"
+                  className="block text-sm font-semibold text-text-primary"
+                >
+                  Cédula / RUC <span className="text-brand-flame-text">*</span>
+                </label>
+                <input
+                  id="addr-recipient-id"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={13}
+                  value={formState.recipientIdNumber}
+                  onChange={(e) =>
+                    setFormState((prev) => ({
+                      ...prev,
+                      recipientIdNumber: e.target.value,
+                    }))
+                  }
+                  aria-invalid={Boolean(fieldErrors.recipientIdNumber)}
+                  aria-describedby={
+                    fieldErrors.recipientIdNumber
+                      ? "addr-recipient-id-error"
+                      : undefined
+                  }
+                  placeholder="Ej. 1312345678"
+                  className={cn(
+                    "min-h-11 w-full border bg-bg-surface px-3.5 py-2.5 font-mono text-sm text-text-primary",
+                    fieldErrors.recipientIdNumber
+                      ? "border-brand-flame-text"
+                      : "border-bg-dark/35 focus:border-brand-ocean",
+                  )}
+                />
+                {fieldErrors.recipientIdNumber ? (
+                  <p
+                    id="addr-recipient-id-error"
+                    className="text-xs font-medium text-brand-flame-text"
+                  >
+                    {fieldErrors.recipientIdNumber}
                   </p>
                 ) : null}
               </div>
@@ -769,6 +823,11 @@ export function AddressBookManager({
 
                   <div className="space-y-1 text-sm text-text-primary">
                     <p className="font-semibold">{address.recipientName}</p>
+                    {address.recipientIdNumber ? (
+                      <p className="font-mono text-xs text-text-secondary">
+                        Cédula / RUC: {address.recipientIdNumber}
+                      </p>
+                    ) : null}
                     <p className="font-mono text-xs text-text-secondary">
                       Tel: {address.phone}
                     </p>

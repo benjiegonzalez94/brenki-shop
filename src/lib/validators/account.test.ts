@@ -218,6 +218,7 @@ describe("addressInputSchema", () => {
     const parsed = addressInputSchema.safeParse({
       label: "Casa",
       recipientName: "Daniela Macías",
+      recipientIdNumber: "1312345678",
       phone: "+593 98 111 2233",
       province: "manabi",
       city: "Manta",
@@ -239,6 +240,7 @@ describe("addressInputSchema", () => {
     const invalidProvince = addressInputSchema.safeParse({
       label: "Oficina",
       recipientName: "Daniela Macías",
+      recipientIdNumber: "1312345678",
       phone: "0981112233",
       province: "Bogotá",
       city: "Manta",
@@ -250,6 +252,7 @@ describe("addressInputSchema", () => {
     const shortReference = addressInputSchema.safeParse({
       label: "Casa",
       recipientName: "Daniela Macías",
+      recipientIdNumber: "1312345678",
       phone: "0981112233",
       province: "Manabí",
       city: "Manta",

@@ -59,6 +59,7 @@ export interface UserAddress {
   userId: string;
   label: string;
   recipientName: string;
+  recipientIdNumber: string | null;
   phone: string;
   province: string;
   city: string;
@@ -77,6 +78,7 @@ export interface AddressInput {
   id?: string;
   label: string;
   recipientName: string;
+  recipientIdNumber: string;
   phone: string;
   province: string;
   city: string;

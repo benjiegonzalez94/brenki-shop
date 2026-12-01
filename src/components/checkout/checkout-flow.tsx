@@ -142,7 +142,9 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
   const [recipientName, setRecipientName] = useState<string>(
     defaultAddress?.recipientName || context.user.fullName || "",
   );
-  const [recipientIdNumber, setRecipientIdNumber] = useState<string>("");
+  const [recipientIdNumber, setRecipientIdNumber] = useState<string>(
+    defaultAddress?.recipientIdNumber || "",
+  );
   const [phone, setPhone] = useState<string>(
     defaultAddress?.phone || context.user.phone || "",
   );
@@ -240,6 +242,7 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
 
     if (addressId === "new") {
       setRecipientName(context.user.fullName || "");
+      setRecipientIdNumber("");
       setPhone(context.user.phone || "");
       setProvince("Manabí");
       setCity("");
@@ -254,6 +257,7 @@ export function CheckoutFlow({ context }: CheckoutFlowProps) {
     if (!found) return;
 
     setRecipientName(found.recipientName);
+    setRecipientIdNumber(found.recipientIdNumber || "");
     setPhone(found.phone);
     setProvince(found.province);
     setCity(found.city);

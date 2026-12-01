@@ -29,6 +29,7 @@ export type Database = {
           phone: string
           postal_code: string | null
           province: string
+          recipient_id_number: string | null
           recipient_name: string
           reference: string
           street_address: string
@@ -44,6 +45,7 @@ export type Database = {
           phone: string
           postal_code?: string | null
           province: string
+          recipient_id_number: string | null
           recipient_name: string
           reference: string
           street_address: string
@@ -59,6 +61,7 @@ export type Database = {
           phone?: string
           postal_code?: string | null
           province?: string
+          recipient_id_number?: string | null
           recipient_name?: string
           reference?: string
           street_address?: string

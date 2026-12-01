@@ -85,6 +85,7 @@ function mapAddressRow(row: AddressRow): UserAddress {
     userId: row.user_id,
     label: row.label,
     recipientName: row.recipient_name,
+    recipientIdNumber: row.recipient_id_number ?? null,
     phone: row.phone,
     province: row.province,
     city: row.city,
@@ -692,6 +693,7 @@ export async function saveAddressAction(
         .update({
           label: parsed.data.label,
           recipient_name: parsed.data.recipientName,
+          recipient_id_number: parsed.data.recipientIdNumber,
           phone: parsed.data.phone,
           province: parsed.data.province,
           city: parsed.data.city,
@@ -717,6 +719,7 @@ export async function saveAddressAction(
         user_id: user.id,
         label: parsed.data.label,
         recipient_name: parsed.data.recipientName,
+        recipient_id_number: parsed.data.recipientIdNumber,
         phone: parsed.data.phone,
         province: parsed.data.province,
         city: parsed.data.city,
