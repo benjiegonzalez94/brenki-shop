@@ -534,9 +534,70 @@ export async function getCartSnapshotAction(
       }
     }
 
+    // Evalúa promociones automáticas de pack (code IS NULL, discount_type = 'bundle_price')
+    let autoDiscountCents = 0;
+    let autoPromoLabel: string | null = null;
+
+    if (subtotalCents > 0) {
+      const { data: autoBundles } = await supabase
+        .from("promotions")
+        .select(
+          "name, discount_value, bundle_quantity, applies_to_product_id, min_order_cents, max_uses, current_uses, starts_at, ends_at",
+        )
+        .eq("is_active", true)
+        .is("code", null)
+        .eq("discount_type", "bundle_price");
+
+      const nowMs = Date.now();
+      for (const bundle of autoBundles ?? []) {
+        if (bundle.starts_at && Date.parse(bundle.starts_at) > nowMs) continue;
+        if (bundle.ends_at && Date.parse(bundle.ends_at) < nowMs) continue;
+        if (
+          bundle.max_uses !== null &&
+          bundle.current_uses >= bundle.max_uses
+        ) {
+          continue;
+        }
+        if (subtotalCents < bundle.min_order_cents) continue;
+        if (!bundle.bundle_quantity || bundle.bundle_quantity < 2) continue;
+
+        const eligibleItems = items.filter(
+          (item) =>
+            item.isAvailable &&
+            (bundle.applies_to_product_id === null ||
+              item.productId === bundle.applies_to_product_id),
+        );
+        const eligibleQty = eligibleItems.reduce(
+          (acc, item) => acc + item.quantity,
+          0,
+        );
+        const eligibleSubtotal = eligibleItems.reduce(
+          (acc, item) => acc + item.lineTotalCents,
+          0,
+        );
+        const packs = Math.floor(eligibleQty / bundle.bundle_quantity);
+
+        if (packs >= 1 && eligibleQty > 0) {
+          const normalPacksTotal = Math.round(
+            packs * bundle.bundle_quantity * (eligibleSubtotal / eligibleQty),
+          );
+          const candidateDiscount = Math.min(
+            eligibleSubtotal,
+            Math.max(0, normalPacksTotal - packs * bundle.discount_value),
+          );
+          if (candidateDiscount > autoDiscountCents) {
+            autoDiscountCents = candidateDiscount;
+            autoPromoLabel =
+              packs > 1 ? `${bundle.name} (×${packs})` : bundle.name;
+          }
+        }
+      }
+    }
+
+    const netSubtotalCents = Math.max(0, subtotalCents - autoDiscountCents);
     const remainingForFreeShippingCents =
       freeShippingThresholdCents > 0
-        ? Math.max(0, freeShippingThresholdCents - subtotalCents)
+        ? Math.max(0, freeShippingThresholdCents - netSubtotalCents)
         : 0;
 
     return {
@@ -544,6 +605,8 @@ export async function getCartSnapshotAction(
       data: {
         items,
         subtotalCents,
+        autoDiscountCents,
+        autoPromoLabel,
         totalQuantity,
         freeShippingThresholdCents,
         remainingForFreeShippingCents,

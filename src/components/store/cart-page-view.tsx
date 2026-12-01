@@ -116,7 +116,9 @@ export function CartPageView({
         ? 0
         : baseZoneRateCents;
 
-  const estimatedTotalCents = cart.subtotalCents + estimatedShippingCents;
+  const autoDiscountCents = cart.autoDiscountCents ?? 0;
+  const netSubtotalCents = Math.max(0, cart.subtotalCents - autoDiscountCents);
+  const estimatedTotalCents = netSubtotalCents + estimatedShippingCents;
 
   const normalizedWhatsappPhone = whatsappPhone.trim();
   const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
@@ -565,6 +567,13 @@ export function CartPageView({
               {formatUsdFromCents(cart.subtotalCents)}
             </dd>
           </div>
+
+          {autoDiscountCents > 0 ? (
+            <div className="flex items-center justify-between font-semibold text-brand-ocean">
+              <dt>{cart.autoPromoLabel ?? "Descuento pack"}</dt>
+              <dd>-{formatUsdFromCents(autoDiscountCents)}</dd>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between text-text-secondary">
             <dt>Envío estimado</dt>

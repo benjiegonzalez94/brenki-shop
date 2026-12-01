@@ -486,13 +486,37 @@ export function CartDrawer({
                   </p>
                 ) : null}
 
+                {(cart.autoDiscountCents ?? 0) > 0 ? (
+                  <div className="space-y-1.5 border-b border-bg-dark/15 pb-2.5">
+                    <div className="flex items-baseline justify-between gap-2 font-mono text-xs text-text-secondary">
+                      <span>
+                        Subtotal ({cart.totalQuantity}{" "}
+                        {cart.totalQuantity === 1 ? "prenda" : "prendas"})
+                      </span>
+                      <span>{formatUsdFromCents(cart.subtotalCents)}</span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2 font-mono text-xs font-semibold text-brand-ocean">
+                      <span>{cart.autoPromoLabel ?? "Descuento pack"}</span>
+                      <span>
+                        -{formatUsdFromCents(cart.autoDiscountCents ?? 0)}
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-text-secondary">
-                    Subtotal ({cart.totalQuantity}{" "}
-                    {cart.totalQuantity === 1 ? "prenda" : "prendas"})
+                    {(cart.autoDiscountCents ?? 0) > 0
+                      ? "Total con promo"
+                      : `Subtotal (${cart.totalQuantity} ${cart.totalQuantity === 1 ? "prenda" : "prendas"})`}
                   </span>
                   <span className="font-mono text-xl font-bold text-text-primary">
-                    {formatUsdFromCents(cart.subtotalCents)}
+                    {formatUsdFromCents(
+                      Math.max(
+                        0,
+                        cart.subtotalCents - (cart.autoDiscountCents ?? 0),
+                      ),
+                    )}
                   </span>
                 </div>
 

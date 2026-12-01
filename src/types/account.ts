@@ -134,6 +134,8 @@ export interface CartItemDetail {
 export interface CartSnapshot {
   items: CartItemDetail[];
   subtotalCents: number;
+  autoDiscountCents?: number;
+  autoPromoLabel?: string | null;
   totalQuantity: number;
   freeShippingThresholdCents: number;
   remainingForFreeShippingCents: number;

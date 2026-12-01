@@ -91,14 +91,16 @@ function buildInitialPreview(
   shippingZone: ShippingZone,
 ): CheckoutPreviewResult {
   const subtotalCents = context.cart.subtotalCents;
+  const discountCents = context.cart.autoDiscountCents ?? 0;
+  const netMerchandiseCents = Math.max(0, subtotalCents - discountCents);
   const qualifiesFreeShipping =
     context.freeShippingThresholdCents > 0 &&
-    subtotalCents >= context.freeShippingThresholdCents;
+    netMerchandiseCents >= context.freeShippingThresholdCents;
   const shippingCents = qualifiesFreeShipping
     ? 0
     : context.shippingRatesCents[shippingZone];
 
-  const taxableBaseCents = subtotalCents;
+  const taxableBaseCents = netMerchandiseCents;
   let taxCents = 0;
 
   if (context.taxRatePercent > 0 && !context.pricesIncludeTax) {
@@ -107,13 +109,16 @@ function buildInitialPreview(
 
   return {
     subtotalCents,
-    discountCents: 0,
+    discountCents,
     shippingCents,
     taxableBaseCents,
     taxCents,
-    totalCents: subtotalCents + shippingCents + taxCents,
+    totalCents: netMerchandiseCents + shippingCents + taxCents,
     appliedCouponCode: null,
-    couponMessage: null,
+    couponMessage:
+      discountCents > 0 && context.cart.autoPromoLabel
+        ? `Promo automática aplicada: ${context.cart.autoPromoLabel}.`
+        : null,
   };
 }
 
