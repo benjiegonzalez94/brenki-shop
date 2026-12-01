@@ -134,6 +134,7 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
       {/* 2. Panel interactivo de galería, variantes Color x Talla, SKU, WhatsApp y Guía de Tallas */}
       <ProductDetailInteractive
         product={product}
+        whatsappEnabled={settings.whatsappEnabled}
         whatsappPhone={settings.whatsapp}
         shippingRates={settings.shippingRatesCents}
         freeShippingThresholdCents={settings.freeShippingThresholdCents}

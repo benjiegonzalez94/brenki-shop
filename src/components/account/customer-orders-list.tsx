@@ -33,6 +33,8 @@ import type {
 export interface CustomerOrdersListProps {
   /** Historial inicial de pedidos obtenido desde el servidor. */
   initialOrders: CustomerOrderSummary[];
+  /** Indica si la comunicación y soporte por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled: boolean;
   /** Teléfono oficial de WhatsApp de Brenki Shop para atención directa por pedido. */
   whatsappPhone: string;
 }
@@ -108,8 +110,11 @@ function formatOrderDate(isoDate: string): string {
  */
 export function CustomerOrdersList({
   initialOrders,
+  whatsappEnabled,
   whatsappPhone,
 }: CustomerOrdersListProps) {
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
   const [orders, setOrders] = useState<CustomerOrderSummary[]>(initialOrders);
   const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(
     null,
@@ -228,10 +233,12 @@ export function CustomerOrdersList({
             const statusMeta = ORDER_STATUS_META[order.status];
             const isCancellingThis = cancellingOrderId === order.id;
 
-            const supportWhatsAppUrl = buildSafeBrenkiWhatsAppUrl(
-              whatsappPhone,
-              `Hola Brenki, necesito ayuda con mi pedido #${order.orderNumber} (${statusMeta.label}).`,
-            );
+            const supportWhatsAppUrl = showWhatsApp
+              ? buildSafeBrenkiWhatsAppUrl(
+                  normalizedWhatsappPhone,
+                  `Hola Brenki, necesito ayuda con mi pedido #${order.orderNumber} (${statusMeta.label}).`,
+                )
+              : null;
 
             return (
               <article
@@ -436,80 +443,84 @@ export function CustomerOrdersList({
                 </div>
 
                 {/* Pie de acciones por pedido: Soporte WhatsApp y Cancelación si está permitida */}
-                <div className="border-t border-bg-dark/15 bg-bg-primary px-5 py-3.5 sm:px-6">
-                  {isCancellingThis ? (
-                    <div className="space-y-3">
-                      <label
-                        htmlFor={`cancel-reason-${order.id}`}
-                        className="block text-xs font-semibold text-text-primary"
-                      >
-                        Motivo de cancelación (opcional)
-                      </label>
-                      <input
-                        id={`cancel-reason-${order.id}`}
-                        type="text"
-                        value={cancelReason}
-                        onChange={(e) => setCancelReason(e.target.value)}
-                        placeholder="Ej. Voy a cambiar de talla o color"
-                        className="min-h-11 w-full border border-bg-dark/35 bg-bg-surface px-3.5 py-2 text-xs text-text-primary sm:text-sm"
-                      />
-                      <div className="flex flex-wrap gap-2.5">
-                        <button
-                          type="button"
-                          disabled={isSubmittingCancel}
-                          onClick={() =>
-                            void handleConfirmCancel(order.id, order.orderNumber)
-                          }
-                          className="inline-flex min-h-11 items-center justify-center bg-brand-flame px-4 py-2 text-xs font-bold text-bg-dark transition-opacity hover:opacity-90 disabled:opacity-50"
+                {showWhatsApp || order.canCustomerCancel || isCancellingThis ? (
+                  <div className="border-t border-bg-dark/15 bg-bg-primary px-5 py-3.5 sm:px-6">
+                    {isCancellingThis ? (
+                      <div className="space-y-3">
+                        <label
+                          htmlFor={`cancel-reason-${order.id}`}
+                          className="block text-xs font-semibold text-text-primary"
                         >
-                          {isSubmittingCancel
-                            ? "Cancelando pedido..."
-                            : "Confirmar cancelación"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isSubmittingCancel}
-                          onClick={() => {
-                            setCancellingOrderId(null);
-                            setCancelReason("");
-                          }}
-                          className="inline-flex min-h-11 items-center justify-center border border-bg-dark/35 bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary"
-                        >
-                          Conservar mi pedido
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <a
-                        href={supportWhatsAppUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 border border-bg-dark bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/50"
-                      >
-                        <MessageCircle
-                          className="h-4 w-4 text-brand-ocean"
-                          aria-hidden="true"
+                          Motivo de cancelación (opcional)
+                        </label>
+                        <input
+                          id={`cancel-reason-${order.id}`}
+                          type="text"
+                          value={cancelReason}
+                          onChange={(e) => setCancelReason(e.target.value)}
+                          placeholder="Ej. Voy a cambiar de talla o color"
+                          className="min-h-11 w-full border border-bg-dark/35 bg-bg-surface px-3.5 py-2 text-xs text-text-primary sm:text-sm"
                         />
-                        <span>Soporte por WhatsApp</span>
-                      </a>
+                        <div className="flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            disabled={isSubmittingCancel}
+                            onClick={() =>
+                              void handleConfirmCancel(order.id, order.orderNumber)
+                            }
+                            className="inline-flex min-h-11 items-center justify-center bg-brand-flame px-4 py-2 text-xs font-bold text-bg-dark transition-opacity hover:opacity-90 disabled:opacity-50"
+                          >
+                            {isSubmittingCancel
+                              ? "Cancelando pedido..."
+                              : "Confirmar cancelación"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSubmittingCancel}
+                            onClick={() => {
+                              setCancellingOrderId(null);
+                              setCancelReason("");
+                            }}
+                            className="inline-flex min-h-11 items-center justify-center border border-bg-dark/35 bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary"
+                          >
+                            Conservar mi pedido
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        {showWhatsApp && supportWhatsAppUrl ? (
+                          <a
+                            href={supportWhatsAppUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 items-center gap-2 border border-bg-dark bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/50"
+                          >
+                            <MessageCircle
+                              className="h-4 w-4 text-brand-ocean"
+                              aria-hidden="true"
+                            />
+                            <span>Soporte por WhatsApp</span>
+                          </a>
+                        ) : null}
 
-                      {order.canCustomerCancel ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCancellingOrderId(order.id);
-                            setCancelReason("");
-                          }}
-                          className="inline-flex min-h-11 items-center gap-1.5 border border-brand-flame-text/40 bg-bg-surface px-4 py-2 text-xs font-semibold text-brand-flame-text transition-colors hover:bg-bg-primary"
-                        >
-                          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Cancelar pedido</span>
-                        </button>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
+                        {order.canCustomerCancel ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCancellingOrderId(order.id);
+                              setCancelReason("");
+                            }}
+                            className="inline-flex min-h-11 items-center gap-1.5 border border-brand-flame-text/40 bg-bg-surface px-4 py-2 text-xs font-semibold text-brand-flame-text transition-colors hover:bg-bg-primary"
+                          >
+                            <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Cancelar pedido</span>
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
               </article>
             );
           })}

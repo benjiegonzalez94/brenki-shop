@@ -32,6 +32,8 @@ import type { ClothingSize } from "@/types/domain";
 export interface ProductDetailInteractiveProps {
   /** Ficha completa del producto con imágenes, variantes e inventario en vivo. */
   product: CatalogProductDetail;
+  /** Indica si la comunicación y pedidos por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled: boolean;
   /** Teléfono oficial de WhatsApp Ecuador obtenido desde `store_settings`. */
   whatsappPhone: string;
   /** Tarifas de envío por zona en centavos USD. */
@@ -82,6 +84,7 @@ function formatSizeDisplay(size: string): string {
  */
 export function ProductDetailInteractive({
   product,
+  whatsappEnabled,
   whatsappPhone,
   shippingRates,
   freeShippingThresholdCents,
@@ -223,15 +226,16 @@ export function ProductDetailInteractive({
     freeShippingThresholdCents > 0 &&
     lineTotalCents >= freeShippingThresholdCents;
 
-  // Mensaje prellenado exacto para pedido inmediato por WhatsApp
+  // Mensaje prellenado exacto para pedido inmediato por WhatsApp (solo si está habilitado)
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
   const whatsappMessage = isAvailable
     ? `Hola Brenki, quiero pedir ahora:\n• Producto: ${product.name}\n• SKU: ${activeVariant?.sku ?? "N/D"}\n• Color: ${selectedColorName}\n• Talla: ${formatSizeDisplay(effectiveSelectedSize)}\n• Cantidad: ${safeQuantity}\n• Total prendas: ${formatUsdFromCents(lineTotalCents)} USD`
     : `Hola Brenki, quisiera consultar próxima reposición de ${product.name} en color ${selectedColorName}, talla ${formatSizeDisplay(effectiveSelectedSize)} (SKU: ${activeVariant?.sku ?? "N/D"}).`;
 
-  const whatsappOrderUrl = createSafeWhatsAppHref(
-    whatsappPhone,
-    whatsappMessage,
-  );
+  const whatsappOrderUrl = showWhatsApp
+    ? createSafeWhatsAppHref(normalizedWhatsappPhone, whatsappMessage)
+    : null;
 
   /**
    * Cambia el color activo preservando la talla actual si tiene stock o eligiendo la primera disponible.
@@ -823,19 +827,21 @@ export function ProductDetailInteractive({
             </button>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-              <a
-                href={whatsappOrderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 border border-brand-ocean bg-brand-ocean px-5 py-3 text-sm font-semibold text-bg-surface transition-opacity hover:opacity-90 sm:col-span-8"
-              >
-                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {isAvailable
-                    ? `Pedir ahora por WhatsApp · ${formatUsdFromCents(lineTotalCents)}`
-                    : "Consultar reposición por WhatsApp"}
-                </span>
-              </a>
+              {showWhatsApp && whatsappOrderUrl ? (
+                <a
+                  href={whatsappOrderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 border border-brand-ocean bg-brand-ocean px-5 py-3 text-sm font-semibold text-bg-surface transition-opacity hover:opacity-90 sm:col-span-8"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {isAvailable
+                      ? `Pedir ahora por WhatsApp · ${formatUsdFromCents(lineTotalCents)}`
+                      : "Consultar reposición por WhatsApp"}
+                  </span>
+                </a>
+              ) : null}
 
               <button
                 type="button"
@@ -843,7 +849,8 @@ export function ProductDetailInteractive({
                 aria-pressed={isSavedInFavorites}
                 onClick={() => void handleToggleWishlist()}
                 className={cn(
-                  "inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-60 sm:col-span-4",
+                  "inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-60",
+                  showWhatsApp ? "sm:col-span-4" : "sm:col-span-12",
                   isSavedInFavorites
                     ? "border-bg-dark bg-bg-editorial text-text-primary"
                     : "border-bg-dark/35 bg-bg-surface text-text-primary hover:border-bg-dark hover:bg-bg-primary",

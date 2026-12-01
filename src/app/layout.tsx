@@ -8,6 +8,7 @@ import { ShopSessionProvider } from "@/components/providers/shop-session-provide
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
+import { getPublicStoreSettings } from "@/lib/catalog/queries";
 import { getMetadataBaseUrl } from "@/lib/env";
 import { cn } from "@/lib/utils/cn";
 import "./globals.css";
@@ -90,7 +91,9 @@ export const metadata: Metadata = {
  * Configura idioma español, fuentes autoalojadas, salto accesible por teclado
  * y estructura persistente de encabezado, contenido principal y pie de página.
  */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const storeSettings = await getPublicStoreSettings();
+
   return (
     <html
       lang="es"
@@ -111,7 +114,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Saltar al contenido principal
           </a>
 
-          <SiteHeader />
+          <SiteHeader
+            whatsappEnabled={storeSettings.whatsappEnabled}
+            whatsappPhone={storeSettings.whatsapp}
+          />
 
           <main
             id="main-content"
@@ -121,8 +127,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
 
-          <SiteFooter />
-          <CartDrawer />
+          <SiteFooter
+            whatsappEnabled={storeSettings.whatsappEnabled}
+            whatsappPhone={storeSettings.whatsapp}
+          />
+          <CartDrawer
+            whatsappEnabled={storeSettings.whatsappEnabled}
+            whatsappPhone={storeSettings.whatsapp}
+          />
         </ShopSessionProvider>
       </body>
     </html>

@@ -31,21 +31,35 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: "Contacto", href: "/#contacto" },
 ];
 
-const MOBILE_WHATSAPP_URL = buildWhatsAppUrl(
-  "0979612674",
-  "Hola Brenki, quiero información sobre el catálogo de prendas oversize",
-);
+export interface SiteHeaderProps {
+  /** Indica si la comunicación y pedidos por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled?: boolean;
+  /** Número oficial de WhatsApp de la tienda. */
+  whatsappPhone?: string;
+}
 
 /**
  * Encabezado global accesible de Brenki Shop.
  * Conecta sesión activa, acceso administrativo, favoritos sincronizados y CartDrawer,
  * conservando objetivos táctiles >= 44x44px y cero desbordamiento en 320px.
  */
-export function SiteHeader() {
+export function SiteHeader({
+  whatsappEnabled = false,
+  whatsappPhone = "",
+}: SiteHeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const { user, cart, isCartOpen, openCart, favoriteIds } = useShopSession();
+
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
+  const mobileWhatsAppUrl = showWhatsApp
+    ? buildWhatsAppUrl(
+        normalizedWhatsappPhone,
+        "Hola Brenki, quiero información sobre el catálogo de prendas oversize",
+      )
+    : null;
 
   const cartCount = cart.totalQuantity;
   const favoritesCount = favoriteIds.length;
@@ -331,18 +345,22 @@ export function SiteHeader() {
                 <span>Explorar y filtrar catálogo</span>
               </Link>
 
-              <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
-                Atención directa desde Manta
-              </p>
-              <a
-                href={MOBILE_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center bg-bg-dark px-4 py-2.5 text-sm font-medium text-text-inverse transition-colors hover:bg-bg-dark-elevated"
-              >
-                Escribir por WhatsApp · 0979612674
-              </a>
+              {showWhatsApp && mobileWhatsAppUrl ? (
+                <>
+                  <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+                    Atención directa desde Manta
+                  </p>
+                  <a
+                    href={mobileWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="inline-flex min-h-11 items-center justify-center bg-bg-dark px-4 py-2.5 text-sm font-medium text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+                  >
+                    Escribir por WhatsApp · {normalizedWhatsappPhone}
+                  </a>
+                </>
+              ) : null}
             </div>
           </nav>
         </div>

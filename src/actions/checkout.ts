@@ -59,7 +59,7 @@ const DEFAULT_TAX_CONFIG = {
   pricesIncludeTax: true,
 };
 
-const DEFAULT_WHATSAPP = "0979612674";
+const DEFAULT_WHATSAPP = "";
 
 const DEFAULT_BANK_TRANSFER_INFO: BankTransferAccountInfo = {
   instructions:
@@ -93,7 +93,8 @@ const taxConfigSettingSchema = z.object({
 });
 
 const storeInfoSettingSchema = z.object({
-  whatsapp: z.string().trim().min(7).max(25).optional(),
+  whatsapp_enabled: z.boolean().optional(),
+  whatsapp: z.string().trim().max(25).optional(),
 });
 
 const bankAccountItemSchema = z.object({
@@ -153,6 +154,7 @@ async function loadCheckoutStoreSettings(
   taxRatePercent: number;
   pricesIncludeTax: boolean;
   bankTransferInfo: BankTransferAccountInfo;
+  whatsappEnabled: boolean;
   whatsapp: string;
 }> {
   const { data: rows } = await supabase
@@ -200,6 +202,12 @@ async function loadCheckoutStoreSettings(
   const whatsapp = parsedStoreInfo.success
     ? (parsedStoreInfo.data.whatsapp ?? DEFAULT_WHATSAPP)
     : DEFAULT_WHATSAPP;
+  const whatsappEnabledRaw = parsedStoreInfo.success
+    ? (parsedStoreInfo.data.whatsapp_enabled ?? false)
+    : false;
+  const whatsappEnabled = Boolean(
+    whatsappEnabledRaw && whatsapp.trim().length > 0,
+  );
 
   const parsedBank = bankAccountsSettingSchema.safeParse(
     settingsByKey.get("bank_accounts"),
@@ -231,6 +239,7 @@ async function loadCheckoutStoreSettings(
     taxRatePercent,
     pricesIncludeTax,
     bankTransferInfo,
+    whatsappEnabled,
     whatsapp,
   };
 }
@@ -528,6 +537,7 @@ export async function getCheckoutContextAction(): Promise<
         pricesIncludeTax: storeSettings.pricesIncludeTax,
         payPhoneEnabled: isPayPhoneConfigured(),
         bankTransferInfo: storeSettings.bankTransferInfo,
+        whatsappEnabled: storeSettings.whatsappEnabled,
         whatsapp: storeSettings.whatsapp,
       },
     };
@@ -1089,6 +1099,7 @@ export async function getOrderConfirmationAction(
       data: {
         order: mapOrderSummary(orderRow, itemRows),
         bankTransferInfo: storeSettings.bankTransferInfo,
+        whatsappEnabled: storeSettings.whatsappEnabled,
         whatsapp: storeSettings.whatsapp,
         hasProofUploaded: Boolean(orderRow.payment_proof_path),
       },

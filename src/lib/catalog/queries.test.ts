@@ -74,6 +74,7 @@ describe("queries — Validación estricta de slugs y resiliencia en CI sin .env
 
     const settings = await getPublicStoreSettings();
     expect(settings.storeName).toBe("Brenki");
-    expect(settings.whatsapp).toBe("0979612674");
+    expect(settings.whatsappEnabled).toBe(false);
+    expect(settings.whatsapp).toBe("");
   });
 });

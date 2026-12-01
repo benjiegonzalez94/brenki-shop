@@ -34,6 +34,7 @@ async function AccountOrdersContent() {
   return (
     <CustomerOrdersList
       initialOrders={ordersResult.data}
+      whatsappEnabled={storeSettings.whatsappEnabled}
       whatsappPhone={storeSettings.whatsapp}
     />
   );

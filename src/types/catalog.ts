@@ -175,6 +175,7 @@ export interface CatalogSearchResult {
 export interface PublicStoreSettings {
   storeName: string;
   city: string;
+  whatsappEnabled: boolean;
   whatsapp: string;
   instagram: string;
   instagramUrl: string;

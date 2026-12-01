@@ -31,6 +31,8 @@ import type { PublicStoreSettings } from "@/types/catalog";
 import type { ShippingZone } from "@/types/domain";
 
 export interface CartPageViewProps {
+  /** Indica si la comunicación y pedidos por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled: boolean;
   /** Teléfono oficial de WhatsApp Ecuador desde `store_settings`. */
   whatsappPhone: string;
   /** Tarifas por zona geográfica en centavos USD. */
@@ -69,6 +71,7 @@ const SHIPPING_ZONE_OPTIONS: readonly ShippingZoneOption[] = [
  * sincronizar bolsa iniciando sesión y enviar pedido desglosado por WhatsApp.
  */
 export function CartPageView({
+  whatsappEnabled,
   whatsappPhone,
   shippingRates,
   freeShippingThresholdCents,
@@ -115,12 +118,16 @@ export function CartPageView({
 
   const estimatedTotalCents = cart.subtotalCents + estimatedShippingCents;
 
-  const whatsappOrderHref = buildCartWhatsAppOrderUrl({
-    cart,
-    phone: whatsappPhone,
-    shippingZone: selectedZone,
-    shippingCents: estimatedShippingCents,
-  });
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
+  const whatsappOrderHref = showWhatsApp
+    ? buildCartWhatsAppOrderUrl({
+        cart,
+        phone: normalizedWhatsappPhone,
+        shippingZone: selectedZone,
+        shippingCents: estimatedShippingCents,
+      })
+    : null;
 
   if (isLoadingSession && cart.items.length === 0) {
     return (
@@ -603,15 +610,17 @@ export function CartPageView({
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
 
-          <a
-            href={whatsappOrderHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/45"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Pedido rápido por WhatsApp</span>
-          </a>
+          {showWhatsApp && whatsappOrderHref ? (
+            <a
+              href={whatsappOrderHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-bg-editorial/45"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Pedido rápido por WhatsApp</span>
+            </a>
+          ) : null}
 
           <Link
             href="/tienda"

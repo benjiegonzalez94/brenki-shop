@@ -16,6 +16,7 @@ async function CartDynamicSection() {
 
   return (
     <CartPageView
+      whatsappEnabled={settings.whatsappEnabled}
       whatsappPhone={settings.whatsapp}
       shippingRates={settings.shippingRatesCents}
       freeShippingThresholdCents={settings.freeShippingThresholdCents}

@@ -16,13 +16,11 @@ import { BasicsShowcase } from "@/components/store/basics-showcase";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
 import { FeaturedProductsSkeleton } from "@/components/store/catalog-skeleton";
 import { ProductCard } from "@/components/store/product-card";
-import { getFeaturedProducts } from "@/lib/catalog/queries";
+import {
+  getFeaturedProducts,
+  getPublicStoreSettings,
+} from "@/lib/catalog/queries";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
-
-const VISION_WHATSAPP_URL = buildWhatsAppUrl(
-  "0979612674",
-  "Hola Brenki, quiero conocer los próximos drops y disponibilidad",
-);
 
 /** Pilares operativos y de marca que respaldan la experiencia Brenki Shop. */
 const BRAND_PILLARS = [
@@ -100,7 +98,19 @@ async function FeaturedStoreProducts() {
  * Articula el Hero conectado a `/tienda`, la vitrina de Destacados en vivo desde Supabase,
  * el explorador cromático Brenki Basics, la ficha técnica textil y la visión de marca.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const settings = await getPublicStoreSettings();
+  const normalizedWhatsappPhone = settings.whatsapp.trim();
+  const showWhatsApp = Boolean(
+    settings.whatsappEnabled && normalizedWhatsappPhone,
+  );
+  const visionWhatsAppUrl = showWhatsApp
+    ? buildWhatsAppUrl(
+        normalizedWhatsappPhone,
+        "Hola Brenki, quiero conocer los próximos drops y disponibilidad",
+      )
+    : null;
+
   return (
     <div className="flex flex-col">
       {/* 1. Hero split editorial */}
@@ -269,7 +279,10 @@ export default function HomePage() {
             </p>
           </div>
 
-          <BasicsShowcase />
+          <BasicsShowcase
+            whatsappEnabled={settings.whatsappEnabled}
+            whatsappPhone={settings.whatsapp}
+          />
         </div>
       </section>
 
@@ -380,16 +393,18 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-col gap-3 lg:col-span-4">
-              <a
-                href={VISION_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-6 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Hablar por WhatsApp</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              {showWhatsApp && visionWhatsAppUrl ? (
+                <a
+                  href={visionWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 bg-bg-dark px-6 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Hablar por WhatsApp</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : null}
 
               <a
                 href="https://instagram.com/brenki.ec"
@@ -401,9 +416,11 @@ export default function HomePage() {
                 <span>Seguir a @brenki.ec</span>
               </a>
 
-              <p className="text-center font-mono text-[11px] uppercase tracking-[0.14em] text-bg-dark-elevated">
-                WhatsApp oficial: 0979612674 · Manta, EC
-              </p>
+              {showWhatsApp ? (
+                <p className="text-center font-mono text-[11px] uppercase tracking-[0.14em] text-bg-dark-elevated">
+                  WhatsApp oficial: {normalizedWhatsappPhone} · Manta, EC
+                </p>
+              ) : null}
             </div>
           </div>
         </div>

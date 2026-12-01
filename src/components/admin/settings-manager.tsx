@@ -44,6 +44,9 @@ export function SettingsManager({
   const [announcementText, setAnnouncementText] = useState(
     initialSettings.announcementText,
   );
+  const [whatsappEnabled, setWhatsappEnabled] = useState(
+    initialSettings.whatsappEnabled,
+  );
   const [whatsapp, setWhatsapp] = useState(initialSettings.whatsapp);
   const [instagram, setInstagram] = useState(initialSettings.instagram);
   const [shippingMantaUsd, setShippingMantaUsd] = useState(
@@ -118,6 +121,7 @@ export function SettingsManager({
       const result = await saveAdminStoreSettingsAction({
         announcementEnabled,
         announcementText,
+        whatsappEnabled,
         whatsapp,
         instagram,
         shippingMantaCents,
@@ -281,19 +285,45 @@ export function SettingsManager({
               />
             </div>
 
+            <div className="sm:col-span-2 border-t border-[#E0E0E0] pt-4">
+              <label
+                htmlFor="set-whatsapp-enabled"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-[#0D0D0D]"
+              >
+                <input
+                  id="set-whatsapp-enabled"
+                  type="checkbox"
+                  checked={whatsappEnabled}
+                  onChange={(e) => setWhatsappEnabled(e.target.checked)}
+                  aria-describedby="set-whatsapp-enabled-help"
+                  className="h-4 w-4 accent-[#0367A6]"
+                />
+                <span>Activar comunicación y pedidos por WhatsApp</span>
+              </label>
+              <p
+                id="set-whatsapp-enabled-help"
+                className="text-xs leading-relaxed text-[#595959]"
+              >
+                Si está desactivado, todos los botones y enlaces de WhatsApp se
+                ocultan automáticamente en la tienda y el campo de número es
+                opcional.
+              </p>
+            </div>
+
             <div>
               <label
                 htmlFor="set-whatsapp"
                 className="block text-xs font-semibold uppercase tracking-wider text-[#595959]"
               >
-                WhatsApp oficial *
+                WhatsApp oficial {whatsappEnabled ? "*" : "(opcional)"}
               </label>
               <input
                 id="set-whatsapp"
                 type="text"
-                required
+                required={whatsappEnabled}
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
+                placeholder="Ej. 0979612674"
                 className="mt-1 min-h-11 w-full border border-[#E0E0E0] px-3 font-mono text-sm text-[#0D0D0D]"
               />
             </div>

@@ -35,6 +35,7 @@ export interface CheckoutContextData {
   pricesIncludeTax: boolean;
   payPhoneEnabled: boolean;
   bankTransferInfo: BankTransferAccountInfo;
+  whatsappEnabled: boolean;
   whatsapp: string;
 }
 
@@ -89,6 +90,7 @@ export interface PlaceOrderResult {
 export interface OrderConfirmationData {
   order: CustomerOrderSummary;
   bankTransferInfo: BankTransferAccountInfo;
+  whatsappEnabled: boolean;
   whatsapp: string;
   hasProofUploaded: boolean;
 }

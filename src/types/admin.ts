@@ -206,6 +206,7 @@ export interface AdminOrderItem {
 export interface AdminStoreSettingsBundle {
   announcementEnabled: boolean;
   announcementText: string;
+  whatsappEnabled: boolean;
   whatsapp: string;
   instagram: string;
   shippingMantaCents: number;

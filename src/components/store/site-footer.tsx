@@ -4,17 +4,31 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { InstagramIcon } from "@/components/shared/instagram-icon";
 import { buildWhatsAppUrl } from "@/lib/utils/currency";
 
-const FOOTER_WHATSAPP_URL = buildWhatsAppUrl(
-  "0979612674",
-  "Hola Brenki, necesito información sobre sus prendas",
-);
+export interface SiteFooterProps {
+  /** Indica si la comunicación por WhatsApp está habilitada en la tienda. */
+  whatsappEnabled?: boolean;
+  /** Número oficial de WhatsApp de la tienda. */
+  whatsappPhone?: string;
+}
 
 /**
  * Pie de página global de Brenki Shop sobre fondo negro profundo (#0D0D0D).
  * Reúne la identidad de marca, acceso directo al catálogo, canales oficiales,
  * métodos de pago en Ecuador y aviso legal de protección de datos (LOPDP Ecuador).
  */
-export function SiteFooter() {
+export function SiteFooter({
+  whatsappEnabled = false,
+  whatsappPhone = "",
+}: SiteFooterProps) {
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
+  const footerWhatsAppUrl = showWhatsApp
+    ? buildWhatsAppUrl(
+        normalizedWhatsappPhone,
+        "Hola Brenki, necesito información sobre sus prendas",
+      )
+    : null;
+
   return (
     <footer
       id="contacto"
@@ -114,20 +128,22 @@ export function SiteFooter() {
                 />
                 <span>Manta, Manabí, Ecuador</span>
               </li>
-              <li>
-                <a
-                  href={FOOTER_WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-3 transition-colors hover:text-brand-pacific"
-                >
-                  <MessageCircle
-                    className="h-4 w-4 shrink-0 text-brand-pacific"
-                    aria-hidden="true"
-                  />
-                  <span>WhatsApp: 0979612674</span>
-                </a>
-              </li>
+              {showWhatsApp && footerWhatsAppUrl ? (
+                <li>
+                  <a
+                    href={footerWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-3 transition-colors hover:text-brand-pacific"
+                  >
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0 text-brand-pacific"
+                      aria-hidden="true"
+                    />
+                    <span>WhatsApp: {normalizedWhatsappPhone}</span>
+                  </a>
+                </li>
+              ) : null}
               <li>
                 <a
                   href="https://instagram.com/brenki.ec"

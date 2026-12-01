@@ -38,12 +38,22 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
+export interface CartDrawerProps {
+  /** Indica si la comunicación y pedidos por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled?: boolean;
+  /** Número oficial de WhatsApp de la tienda. */
+  whatsappPhone?: string;
+}
+
 /**
  * Cajón lateral derecho accesible para la bolsa de compras Brenki Shop.
  * Incluye trampa de foco por teclado, cierre con Escape y clic exterior,
  * barra de progreso hacia envío gratis nacional y resumen directo a WhatsApp.
  */
-export function CartDrawer() {
+export function CartDrawer({
+  whatsappEnabled = false,
+  whatsappPhone = "",
+}: CartDrawerProps) {
   const {
     cart,
     isCartOpen,
@@ -127,7 +137,11 @@ export function CartDrawer() {
   const hasFreeShipping =
     cart.subtotalCents > 0 && cart.remainingForFreeShippingCents <= 0;
 
-  const whatsappOrderHref = buildCartWhatsAppOrderUrl({ cart });
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
+  const whatsappOrderHref = showWhatsApp
+    ? buildCartWhatsAppOrderUrl({ cart, phone: normalizedWhatsappPhone })
+    : null;
 
   return (
     <>
@@ -506,18 +520,20 @@ export function CartDrawer() {
                     Ver bolsa completa y calcular envío
                   </Link>
 
-                  <a
-                    href={whatsappOrderHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark/30 bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:border-bg-dark hover:bg-bg-primary"
-                  >
-                    <MessageCircle
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>Pedido rápido por WhatsApp</span>
-                  </a>
+                  {showWhatsApp && whatsappOrderHref ? (
+                    <a
+                      href={whatsappOrderHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-bg-dark/30 bg-bg-surface px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:border-bg-dark hover:bg-bg-primary"
+                    >
+                      <MessageCircle
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Pedido rápido por WhatsApp</span>
+                    </a>
+                  ) : null}
                 </div>
               </div>
             ) : null}

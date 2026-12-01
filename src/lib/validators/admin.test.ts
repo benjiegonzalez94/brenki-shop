@@ -233,6 +233,7 @@ describe("adminStoreSettingsSchema", () => {
     const result = adminStoreSettingsSchema.safeParse({
       announcementEnabled: true,
       announcementText: "Envíos desde Manta a todo el Ecuador",
+      whatsappEnabled: true,
       whatsapp: "0979612674",
       instagram: "@brenki.ec",
       shippingMantaCents: 200,
@@ -256,6 +257,7 @@ describe("adminStoreSettingsSchema", () => {
     const badTax = adminStoreSettingsSchema.safeParse({
       announcementEnabled: false,
       announcementText: "",
+      whatsappEnabled: true,
       whatsapp: "0979612674",
       instagram: "@brenki.ec",
       shippingMantaCents: -100,
@@ -273,5 +275,53 @@ describe("adminStoreSettingsSchema", () => {
     });
 
     expect(badTax.success).toBe(false);
+  });
+
+  it("acepta whatsappEnabled en false con número de whatsapp vacío", () => {
+    const result = adminStoreSettingsSchema.safeParse({
+      announcementEnabled: true,
+      announcementText: "Envíos desde Manta a todo el Ecuador",
+      whatsappEnabled: false,
+      whatsapp: "",
+      instagram: "@brenki.ec",
+      shippingMantaCents: 200,
+      shippingManabiCents: 400,
+      shippingNationalCents: 600,
+      freeShippingThresholdCents: 6000,
+      taxRatePercent: 15,
+      pricesIncludeTax: true,
+      bankInstructions: "Realiza la transferencia y sube tu comprobante.",
+      bankName: "Banco Pichincha",
+      bankAccountType: "Cuenta de Ahorros",
+      bankAccountNumber: "2200123456",
+      bankHolderName: "Brenki Ecuador",
+      bankHolderId: "1300000000001",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rechaza whatsappEnabled en true cuando el número de whatsapp está vacío", () => {
+    const result = adminStoreSettingsSchema.safeParse({
+      announcementEnabled: true,
+      announcementText: "Envíos desde Manta a todo el Ecuador",
+      whatsappEnabled: true,
+      whatsapp: "",
+      instagram: "@brenki.ec",
+      shippingMantaCents: 200,
+      shippingManabiCents: 400,
+      shippingNationalCents: 600,
+      freeShippingThresholdCents: 6000,
+      taxRatePercent: 15,
+      pricesIncludeTax: true,
+      bankInstructions: "Realiza la transferencia y sube tu comprobante.",
+      bankName: "Banco Pichincha",
+      bankAccountType: "Cuenta de Ahorros",
+      bankAccountNumber: "2200123456",
+      bankHolderName: "Brenki Ecuador",
+      bankHolderId: "1300000000001",
+    });
+
+    expect(result.success).toBe(false);
   });
 });

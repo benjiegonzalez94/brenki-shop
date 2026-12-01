@@ -99,7 +99,8 @@ interface CatalogSnapshot {
 const DEFAULT_PUBLIC_STORE_SETTINGS: PublicStoreSettings = {
   storeName: "Brenki",
   city: "Manta, Manabí, Ecuador",
-  whatsapp: "0979612674",
+  whatsappEnabled: false,
+  whatsapp: "",
   instagram: "@brenki.ec",
   instagramUrl: "https://www.instagram.com/brenki.ec",
   originBadge: "MADE IN ECUADOR",
@@ -147,7 +148,8 @@ const sizeGuideRowSchema = z.object({
 const storeInfoValueSchema = z.object({
   name: z.string().trim().min(1).optional(),
   city: z.string().trim().min(1).optional(),
-  whatsapp: z.string().trim().min(1).optional(),
+  whatsapp_enabled: z.boolean().optional(),
+  whatsapp: z.string().trim().optional(),
   instagram: z.string().trim().min(1).optional(),
   instagram_url: z
     .url({ protocol: /^https?$/ })
@@ -702,10 +704,16 @@ async function fetchPublicStoreSettingsCached(): Promise<PublicStoreSettings> {
     ? parsedShippingRates.data
     : undefined;
 
+  const whatsapp = storeInfo?.whatsapp ?? "";
+  const whatsappEnabled = Boolean(
+    storeInfo?.whatsapp_enabled && whatsapp.trim().length > 0,
+  );
+
   return {
     storeName: storeInfo?.name ?? fallback.storeName,
     city: storeInfo?.city ?? fallback.city,
-    whatsapp: storeInfo?.whatsapp ?? fallback.whatsapp,
+    whatsappEnabled,
+    whatsapp,
     instagram: storeInfo?.instagram ?? fallback.instagram,
     instagramUrl: storeInfo?.instagram_url ?? fallback.instagramUrl,
     originBadge: storeInfo?.origin_badge ?? fallback.originBadge,

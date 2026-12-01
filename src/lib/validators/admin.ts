@@ -378,75 +378,81 @@ export const adminCategorySchema = z.object({
  * Mantiene alineación estricta con `AdminStoreSettingsBundle`.
  */
 export const adminStoreSettingsSchema: z.ZodType<AdminStoreSettingsBundle> =
-  z.object({
-    announcementEnabled: z.boolean(),
-    announcementText: z
-      .string()
-      .trim()
-      .max(240, "El texto del anuncio no puede superar los 240 caracteres."),
-    whatsapp: z
-      .string()
-      .trim()
-      .min(7, "Ingresa un número de WhatsApp válido.")
-      .max(25, "El número de WhatsApp es demasiado largo."),
-    instagram: z
-      .string()
-      .trim()
-      .min(2, "Ingresa un usuario de Instagram válido.")
-      .max(80, "El usuario de Instagram es demasiado largo."),
-    shippingMantaCents: z
-      .number()
-      .int("La tarifa de envío Manta debe ser un entero en centavos.")
-      .min(0, "La tarifa de envío no puede ser negativa.")
-      .max(500_000, "La tarifa de envío excede el límite permitido."),
-    shippingManabiCents: z
-      .number()
-      .int("La tarifa de envío Manabí debe ser un entero en centavos.")
-      .min(0, "La tarifa de envío no puede ser negativa.")
-      .max(500_000, "La tarifa de envío excede el límite permitido."),
-    shippingNationalCents: z
-      .number()
-      .int("La tarifa de envío nacional debe ser un entero en centavos.")
-      .min(0, "La tarifa de envío no puede ser negativa.")
-      .max(500_000, "La tarifa de envío excede el límite permitido."),
-    freeShippingThresholdCents: z
-      .number()
-      .int("El umbral de envío gratis debe ser un entero en centavos.")
-      .min(0, "El umbral de envío gratis no puede ser negativo.")
-      .max(5_000_000, "El umbral de envío gratis excede el límite permitido."),
-    taxRatePercent: z
-      .number()
-      .min(0, "El porcentaje de IVA no puede ser menor a 0%.")
-      .max(100, "El porcentaje de IVA no puede superar 100%."),
-    pricesIncludeTax: z.boolean(),
-    bankInstructions: z
-      .string()
-      .trim()
-      .min(5, "Ingresa las instrucciones para transferencias bancarias.")
-      .max(1000, "Las instrucciones bancarias no pueden superar los 1000 caracteres."),
-    bankName: z
-      .string()
-      .trim()
-      .min(2, "Ingresa el nombre del banco.")
-      .max(120, "El nombre del banco no puede superar los 120 caracteres."),
-    bankAccountType: z
-      .string()
-      .trim()
-      .min(2, "Ingresa el tipo de cuenta bancaria.")
-      .max(80, "El tipo de cuenta no puede superar los 80 caracteres."),
-    bankAccountNumber: z
-      .string()
-      .trim()
-      .min(4, "Ingresa el número de cuenta bancaria.")
-      .max(40, "El número de cuenta no puede superar los 40 caracteres."),
-    bankHolderName: z
-      .string()
-      .trim()
-      .min(2, "Ingresa el nombre del titular de la cuenta.")
-      .max(140, "El nombre del titular no puede superar los 140 caracteres."),
-    bankHolderId: z
-      .string()
-      .trim()
-      .min(10, "Ingresa la cédula o RUC del titular (mínimo 10 dígitos).")
-      .max(20, "La cédula o RUC no puede superar los 20 caracteres."),
-  });
+  z
+    .object({
+      announcementEnabled: z.boolean(),
+      announcementText: z
+        .string()
+        .trim()
+        .max(240, "El texto del anuncio no puede superar los 240 caracteres."),
+      whatsappEnabled: z.boolean(),
+      whatsapp: z
+        .string()
+        .trim()
+        .max(25, "El número de WhatsApp es demasiado largo."),
+      instagram: z
+        .string()
+        .trim()
+        .min(2, "Ingresa un usuario de Instagram válido.")
+        .max(80, "El usuario de Instagram es demasiado largo."),
+      shippingMantaCents: z
+        .number()
+        .int("La tarifa de envío Manta debe ser un entero en centavos.")
+        .min(0, "La tarifa de envío no puede ser negativa.")
+        .max(500_000, "La tarifa de envío excede el límite permitido."),
+      shippingManabiCents: z
+        .number()
+        .int("La tarifa de envío Manabí debe ser un entero en centavos.")
+        .min(0, "La tarifa de envío no puede ser negativa.")
+        .max(500_000, "La tarifa de envío excede el límite permitido."),
+      shippingNationalCents: z
+        .number()
+        .int("La tarifa de envío nacional debe ser un entero en centavos.")
+        .min(0, "La tarifa de envío no puede ser negativa.")
+        .max(500_000, "La tarifa de envío excede el límite permitido."),
+      freeShippingThresholdCents: z
+        .number()
+        .int("El umbral de envío gratis debe ser un entero en centavos.")
+        .min(0, "El umbral de envío gratis no puede ser negativo.")
+        .max(5_000_000, "El umbral de envío gratis excede el límite permitido."),
+      taxRatePercent: z
+        .number()
+        .min(0, "El porcentaje de IVA no puede ser menor a 0%.")
+        .max(100, "El porcentaje de IVA no puede superar 100%."),
+      pricesIncludeTax: z.boolean(),
+      bankInstructions: z
+        .string()
+        .trim()
+        .min(5, "Ingresa las instrucciones para transferencias bancarias.")
+        .max(1000, "Las instrucciones bancarias no pueden superar los 1000 caracteres."),
+      bankName: z
+        .string()
+        .trim()
+        .min(2, "Ingresa el nombre del banco.")
+        .max(120, "El nombre del banco no puede superar los 120 caracteres."),
+      bankAccountType: z
+        .string()
+        .trim()
+        .min(2, "Ingresa el tipo de cuenta bancaria.")
+        .max(80, "El tipo de cuenta no puede superar los 80 caracteres."),
+      bankAccountNumber: z
+        .string()
+        .trim()
+        .min(4, "Ingresa el número de cuenta bancaria.")
+        .max(40, "El número de cuenta no puede superar los 40 caracteres."),
+      bankHolderName: z
+        .string()
+        .trim()
+        .min(2, "Ingresa el nombre del titular de la cuenta.")
+        .max(140, "El nombre del titular no puede superar los 140 caracteres."),
+      bankHolderId: z
+        .string()
+        .trim()
+        .min(10, "Ingresa la cédula o RUC del titular (mínimo 10 dígitos).")
+        .max(20, "La cédula o RUC no puede superar los 20 caracteres."),
+    })
+    .refine((data) => !data.whatsappEnabled || data.whatsapp.length >= 7, {
+      message:
+        "Ingresa un número de WhatsApp válido (mínimo 7 caracteres) cuando WhatsApp está activado.",
+      path: ["whatsapp"],
+    });

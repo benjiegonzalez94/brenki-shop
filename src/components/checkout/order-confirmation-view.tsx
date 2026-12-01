@@ -73,8 +73,11 @@ function resolveProofExtension(file: File): string | null {
  * y enlaces de seguimiento.
  */
 export function OrderConfirmationView({ data }: OrderConfirmationViewProps) {
-  const { order, bankTransferInfo, whatsapp } = data;
+  const { order, bankTransferInfo, whatsapp, whatsappEnabled } = data;
   const { user } = useShopSession();
+
+  const normalizedWhatsappPhone = whatsapp.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -220,7 +223,9 @@ export function OrderConfirmationView({ data }: OrderConfirmationViewProps) {
     `Destino: ${order.shippingAddress.city}, ${order.shippingAddress.province}.`,
   ].join("\n");
 
-  const whatsappHref = buildSafeBrenkiWhatsAppUrl(whatsapp, whatsappMessage);
+  const whatsappHref = showWhatsApp
+    ? buildSafeBrenkiWhatsAppUrl(normalizedWhatsappPhone, whatsappMessage)
+    : null;
 
   return (
     <div className="space-y-8">
@@ -651,15 +656,17 @@ export function OrderConfirmationView({ data }: OrderConfirmationViewProps) {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
 
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-editorial/45"
-        >
-          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Enviar confirmación por WhatsApp</span>
-        </a>
+        {showWhatsApp && whatsappHref ? (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 border border-bg-dark bg-bg-surface px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-editorial/45"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Enviar confirmación por WhatsApp</span>
+          </a>
+        ) : null}
 
         <Link
           href="/tienda"

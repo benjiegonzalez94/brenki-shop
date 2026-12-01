@@ -116,12 +116,22 @@ const BASICS_SIZES: readonly {
   { value: "XL", fitNote: "Silueta holgada máxima" },
 ];
 
+export interface BasicsShowcaseProps {
+  /** Indica si la comunicación y pedidos por WhatsApp están habilitados en la tienda. */
+  whatsappEnabled?: boolean;
+  /** Número oficial de WhatsApp de la tienda. */
+  whatsappPhone?: string;
+}
+
 /**
  * Showcase interactivo de la colección inicial "Brenki Basics — Oversize Básica".
  * Permite previsualizar los 10 colores oficiales, elegir tallas S–XL y consultar
- * disponibilidad directa por WhatsApp con accesibilidad completa de teclado.
+ * disponibilidad directa por WhatsApp cuando está habilitado, con accesibilidad completa de teclado.
  */
-export function BasicsShowcase() {
+export function BasicsShowcase({
+  whatsappEnabled = false,
+  whatsappPhone = "",
+}: BasicsShowcaseProps) {
   const [selectedColor, setSelectedColor] = useState<BasicColorOption>(
     BASICS_COLORS[0],
   );
@@ -131,10 +141,14 @@ export function BasicsShowcase() {
     BASICS_SIZES.find((item) => item.value === selectedSize) ?? BASICS_SIZES[1];
 
   const referenceSku = `BRK-BSK-${selectedColor.code}-${selectedSize}`;
-  const whatsappUrl = buildWhatsAppUrl(
-    "0979612674",
-    `Hola Brenki, quiero consultar disponibilidad de la Camiseta Oversize Básica en color ${selectedColor.name} talla ${selectedSize} (Ref. ${referenceSku}).`,
-  );
+  const normalizedWhatsappPhone = whatsappPhone.trim();
+  const showWhatsApp = Boolean(whatsappEnabled && normalizedWhatsappPhone);
+  const whatsappUrl = showWhatsApp
+    ? buildWhatsAppUrl(
+        normalizedWhatsappPhone,
+        `Hola Brenki, quiero consultar disponibilidad de la Camiseta Oversize Básica en color ${selectedColor.name} talla ${selectedSize} (Ref. ${referenceSku}).`,
+      )
+    : null;
 
   return (
     <div className="grid grid-cols-1 border border-bg-dark bg-bg-surface lg:grid-cols-12">
@@ -385,21 +399,28 @@ export function BasicsShowcase() {
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 bg-bg-dark px-6 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>
-                Reservar {selectedColor.name} · Talla {selectedSize}
-              </span>
-            </a>
+            {showWhatsApp && whatsappUrl ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 bg-bg-dark px-6 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-bg-dark-elevated"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  Reservar {selectedColor.name} · Talla {selectedSize}
+                </span>
+              </a>
+            ) : null}
 
             <Link
               href="/producto/camiseta-oversize-basica-brenki"
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-bg-dark px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-dark hover:text-text-inverse"
+              className={cn(
+                "inline-flex min-h-12 items-center justify-center gap-1.5 px-5 py-3 text-sm font-semibold transition-colors",
+                showWhatsApp
+                  ? "border border-bg-dark text-text-primary hover:bg-bg-dark hover:text-text-inverse"
+                  : "flex-1 bg-bg-dark text-text-inverse hover:bg-bg-dark-elevated",
+              )}
             >
               <span>Ver ficha e inventario</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

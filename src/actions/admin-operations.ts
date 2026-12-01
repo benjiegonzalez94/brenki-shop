@@ -585,7 +585,8 @@ export async function getAdminStoreSettingsAction(): Promise<
         ["text"],
         "Envíos desde Manta a todo el Ecuador · Envío gratis desde $60.00",
       ),
-      whatsapp: readString(storeInfo, ["whatsapp"], "0979612674"),
+      whatsappEnabled: readBoolean(storeInfo, "whatsapp_enabled", false),
+      whatsapp: readString(storeInfo, ["whatsapp"], ""),
       instagram: readString(storeInfo, ["instagram"], "@brenki.ec"),
       shippingMantaCents: readNumber(shippingRates, "manta", 200),
       shippingManabiCents: readNumber(shippingRates, "manabi", 400),
@@ -673,11 +674,14 @@ export async function saveAdminStoreSettingsAction(
   );
 
   const normalizedWhatsappDigits = data.whatsapp.replace(/\D/g, "");
-  const whatsappInternational = normalizedWhatsappDigits.startsWith("593")
-    ? `+${normalizedWhatsappDigits}`
-    : normalizedWhatsappDigits.startsWith("0")
-      ? `+593${normalizedWhatsappDigits.slice(1)}`
-      : `+593${normalizedWhatsappDigits}`;
+  const whatsappInternational =
+    normalizedWhatsappDigits.length === 0
+      ? ""
+      : normalizedWhatsappDigits.startsWith("593")
+        ? `+${normalizedWhatsappDigits}`
+        : normalizedWhatsappDigits.startsWith("0")
+          ? `+593${normalizedWhatsappDigits.slice(1)}`
+          : `+593${normalizedWhatsappDigits}`;
 
   const instagramHandle = data.instagram.replace(/^@/, "");
 
@@ -691,6 +695,7 @@ export async function saveAdminStoreSettingsAction(
         city: readString(prevStoreInfo, ["city"], "Manta, Manabí, Ecuador"),
         country: readString(prevStoreInfo, ["country"], "Ecuador"),
         currency: readString(prevStoreInfo, ["currency"], "USD"),
+        whatsapp_enabled: data.whatsappEnabled,
         whatsapp: data.whatsapp,
         whatsapp_international: whatsappInternational,
         instagram: data.instagram,
