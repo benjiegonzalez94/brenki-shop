@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CreditCard, ShieldCheck, Truck } from "lucide-react";
+import { ArrowUpRight, CreditCard, ShieldCheck } from "lucide-react";
 import { BrenkiCareLabel } from "@/components/store/brenki-care-label";
 import { ProductDetailSkeleton } from "@/components/store/catalog-skeleton";
 import { ProductCard } from "@/components/store/product-card";
@@ -12,7 +12,6 @@ import {
   getPublicStoreSettings,
   getRelatedProducts,
 } from "@/lib/catalog/queries";
-import { formatUsdFromCents } from "@/lib/utils/currency";
 import type { ClothingSize } from "@/types/domain";
 
 interface ProductDetailPageProps {
@@ -155,16 +154,16 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
               <div className="mb-8 max-w-2xl space-y-2">
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-ocean">
                   {hasCareLabel
-                    ? "ESPECIFICACIÓN TEXTIL & LOGÍSTICA ECUADOR"
-                    : "LOGÍSTICA & PAGOS ECUADOR"}
+                    ? "ESPECIFICACIÓN TEXTIL & PAGOS"
+                    : "PAGOS SEGUROS ECUADOR"}
                 </p>
                 <h2
                   id="technical-specs-heading"
                   className="font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
                 >
                   {hasCareLabel
-                    ? "Etiqueta oficial de cuidado, envíos y métodos de pago"
-                    : "Tarifas de envío y métodos de pago"}
+                    ? "Etiqueta oficial de cuidado y métodos de pago"
+                    : "Métodos de pago seguros"}
                 </h2>
               </div>
 
@@ -187,67 +186,12 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
                   </div>
                 )}
 
-                {/* Resumen de tarifas de envío en Ecuador y métodos de pago */}
+                {/* Métodos de pago seguros */}
                 <div
                   className={
-                    hasCareLabel
-                      ? "space-y-5 lg:col-span-6"
-                      : "grid grid-cols-1 gap-5 lg:col-span-12 lg:grid-cols-2"
+                    hasCareLabel ? "lg:col-span-6" : "lg:col-span-12"
                   }
                 >
-            {/* Tarjeta de envíos por zona */}
-            <article className="border border-bg-dark/25 bg-bg-surface p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-3 border-b border-bg-dark/15 pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <Truck
-                    className="h-5 w-5 text-brand-ocean"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-lg font-bold tracking-tight text-text-primary">
-                    Tarifas de envío en Ecuador
-                  </h3>
-                </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
-                  DESDE {settings.city.toUpperCase()}
-                </span>
-              </div>
-
-              <dl className="divide-y divide-bg-dark/15 font-mono text-xs sm:text-sm">
-                <div className="flex items-center justify-between py-3">
-                  <dt className="font-sans text-text-primary">
-                    Manta (entrega local)
-                  </dt>
-                  <dd className="font-semibold text-text-primary">
-                    {formatUsdFromCents(settings.shippingRatesCents.manta)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="font-sans text-text-primary">
-                    Provincia de Manabí
-                  </dt>
-                  <dd className="font-semibold text-text-primary">
-                    {formatUsdFromCents(settings.shippingRatesCents.manabi)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="font-sans text-text-primary">
-                    Resto del país (Costa, Sierra, Oriente y Galápagos)
-                  </dt>
-                  <dd className="font-semibold text-text-primary">
-                    {formatUsdFromCents(settings.shippingRatesCents.national)}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-3 border border-bg-dark/20 bg-bg-editorial/65 px-3.5 py-2.5 font-mono text-xs font-medium text-text-primary">
-                Envío nacional GRATIS en pedidos desde{" "}
-                <strong>
-                  {formatUsdFromCents(settings.freeShippingThresholdCents)}
-                </strong>
-                .
-              </div>
-            </article>
-
             {/* Tarjeta de pagos seguros */}
             <article className="border border-bg-dark/25 bg-bg-surface p-5 sm:p-6">
               <div className="flex items-center gap-2.5 border-b border-bg-dark/15 pb-3.5">
