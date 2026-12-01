@@ -90,6 +90,14 @@ export function SiteFooter({
               </li>
               <li>
                 <Link
+                  href="/#destacados"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
+                >
+                  Destacados
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/favoritos"
                   className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
                 >
@@ -98,18 +106,10 @@ export function SiteFooter({
               </li>
               <li>
                 <Link
-                  href="/#identidad"
+                  href="/cuenta"
                   className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
                 >
-                  Identidad
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#vision"
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-brand-pacific"
-                >
-                  Visión de tienda
+                  Mi cuenta
                 </Link>
               </li>
             </ul>
