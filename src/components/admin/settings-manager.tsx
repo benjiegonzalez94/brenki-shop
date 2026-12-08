@@ -51,6 +51,11 @@ export function SettingsManager({
   const [contactEmail, setContactEmail] = useState(
     initialSettings.contactEmail,
   );
+  const [orderEmailNotificationsEnabled, setOrderEmailNotificationsEnabled] =
+    useState(initialSettings.orderEmailNotificationsEnabled);
+  const [orderNotificationEmail, setOrderNotificationEmail] = useState(
+    initialSettings.orderNotificationEmail,
+  );
   const [instagram, setInstagram] = useState(initialSettings.instagram);
   const [shippingMantaUsd, setShippingMantaUsd] = useState(
     centsToUsdInput(initialSettings.shippingMantaCents),
@@ -127,6 +132,8 @@ export function SettingsManager({
         whatsappEnabled,
         whatsapp,
         contactEmail,
+        orderEmailNotificationsEnabled,
+        orderNotificationEmail,
         instagram,
         shippingMantaCents,
         shippingManabiCents,
@@ -368,6 +375,51 @@ export function SettingsManager({
                 Si lo configuras, aparecerá como canal de contacto oficial en el
                 pie de página de la tienda.
               </p>
+            </div>
+
+            <div className="space-y-3 border border-[#E0E0E0] bg-[#FAFAFA] p-4 sm:col-span-2">
+              <label
+                htmlFor="set-order-email-enabled"
+                className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-[#0D0D0D]"
+              >
+                <input
+                  id="set-order-email-enabled"
+                  type="checkbox"
+                  checked={orderEmailNotificationsEnabled}
+                  onChange={(e) =>
+                    setOrderEmailNotificationsEnabled(e.target.checked)
+                  }
+                  className="h-4 w-4 accent-[#0367A6]"
+                />
+                <span>
+                  Recibir aviso por correo electrónico cuando llegue un nuevo
+                  pedido
+                </span>
+              </label>
+
+              <div>
+                <label
+                  htmlFor="set-order-notification-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#595959]"
+                >
+                  Correo destino para alertas de pedidos{" "}
+                  {orderEmailNotificationsEnabled ? "*" : "(opcional)"}
+                </label>
+                <input
+                  id="set-order-notification-email"
+                  type="email"
+                  required={orderEmailNotificationsEnabled}
+                  value={orderNotificationEmail}
+                  onChange={(e) => setOrderNotificationEmail(e.target.value)}
+                  placeholder="Ej. benjiegonzalez94@gmail.com"
+                  className="mt-1 min-h-11 w-full border border-[#E0E0E0] bg-[#FFFFFF] px-3 text-sm text-[#0D0D0D]"
+                />
+                <p className="mt-1 text-xs text-[#595959]">
+                  Cuando un cliente confirme un pedido, recibirás un resumen con
+                  el número de orden, prendas y datos de envío. Requiere tener
+                  configuradas RESEND_API_KEY y RESEND_FROM_EMAIL en Vercel.
+                </p>
+              </div>
             </div>
           </div>
 

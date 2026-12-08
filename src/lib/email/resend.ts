@@ -156,3 +156,123 @@ export async function sendOrderConfirmationEmail(params: {
     // El envío de correo es complementario: nunca debe abortar ni degradar una orden ya creada.
   }
 }
+
+/**
+ * Envía una alerta por correo electrónico al administrador cuando ingresa un nuevo pedido.
+ * Incluye resumen de prendas y datos completos de envío (Servientrega / entrega local).
+ * Es resiliente por diseño: nunca interrumpe el flujo de checkout si Resend no está configurado.
+ */
+export async function sendAdminNewOrderEmail(params: {
+  to: string;
+  orderNumber: string;
+  totalCents: number;
+  paymentMethod: PaymentMethod;
+  customerEmail: string;
+  shippingAddress: {
+    recipientName: string;
+    recipientIdNumber: string;
+    phone: string;
+    province: string;
+    city: string;
+    streetAddress: string;
+    reference: string;
+  };
+  items: Array<{
+    productName: string;
+    colorName: string;
+    size: string;
+    quantity: number;
+    lineTotalCents: number;
+  }>;
+  adminOrdersUrl: string;
+}): Promise<void> {
+  if (typeof window !== "undefined") {
+    return;
+  }
+
+  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
+  const recipient = params.to.trim();
+
+  if (apiKey.length === 0 || fromEmail.length === 0 || recipient.length === 0) {
+    return;
+  }
+
+  try {
+    const formattedTotal = formatUsdFromCents(params.totalCents);
+    const paymentLabel =
+      params.paymentMethod === "payphone"
+        ? "PayPhone Ecuador"
+        : "Transferencia Bancaria";
+
+    const itemsRowsHtml = params.items
+      .map(
+        (item) =>
+          `<tr>
+            <td style="padding:8px 0;border-bottom:1px solid #e0e0e0;font-size:13px;color:#0d0d0d;">
+              ${escapeHtml(item.productName)} (${escapeHtml(item.colorName)} · Talla ${escapeHtml(item.size)}) × ${item.quantity}
+            </td>
+            <td style="padding:8px 0;border-bottom:1px solid #e0e0e0;font-size:13px;font-family:monospace;text-align:right;color:#0d0d0d;">
+              ${escapeHtml(formatUsdFromCents(item.lineTotalCents))}
+            </td>
+          </tr>`,
+      )
+      .join("");
+
+    const html = `<!doctype html>
+<html lang="es">
+  <body style="margin:0;padding:24px;background-color:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#0d0d0d;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #0d0d0d;">
+      <tr>
+        <td style="padding:20px 24px;background-color:#0d0d0d;color:#f2f2f2;">
+          <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d9cdbf;">NUEVO PEDIDO EN BRENKI SHOP</p>
+          <h1 style="margin:6px 0 0;font-size:22px;font-weight:700;">Orden ${escapeHtml(params.orderNumber)} · ${escapeHtml(formattedTotal)}</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:24px;">
+          <p style="margin:0 0 12px;font-size:14px;"><strong>Método de pago:</strong> ${escapeHtml(paymentLabel)}</p>
+          <p style="margin:0 0 16px;font-size:14px;"><strong>Correo del cliente:</strong> ${escapeHtml(params.customerEmail || "No registrado")}</p>
+
+          <div style="padding:14px;background-color:#fafafa;border:1px solid #e0e0e0;margin-bottom:18px;">
+            <p style="margin:0 0 8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#595959;font-weight:700;">Datos de envío (Servientrega / Local)</p>
+            <p style="margin:0 0 4px;font-size:13px;"><strong>Nombre:</strong> ${escapeHtml(params.shippingAddress.recipientName)}</p>
+            <p style="margin:0 0 4px;font-size:13px;"><strong>Cédula / RUC:</strong> ${escapeHtml(params.shippingAddress.recipientIdNumber)}</p>
+            <p style="margin:0 0 4px;font-size:13px;"><strong>Teléfono:</strong> ${escapeHtml(params.shippingAddress.phone)}</p>
+            <p style="margin:0 0 4px;font-size:13px;"><strong>Ciudad / Provincia:</strong> ${escapeHtml(params.shippingAddress.city)}, ${escapeHtml(params.shippingAddress.province)}</p>
+            <p style="margin:0 0 4px;font-size:13px;"><strong>Dirección:</strong> ${escapeHtml(params.shippingAddress.streetAddress)}</p>
+            <p style="margin:0;font-size:13px;"><strong>Referencia:</strong> ${escapeHtml(params.shippingAddress.reference)}</p>
+          </div>
+
+          <p style="margin:0 0 8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#595959;font-weight:700;">Prendas solicitadas</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:20px;">
+            ${itemsRowsHtml}
+          </table>
+
+          <a href="${escapeHtml(params.adminOrdersUrl)}" style="display:inline-block;padding:12px 20px;background-color:#0d0d0d;color:#f2f2f2;text-decoration:none;font-size:13px;font-weight:700;">
+            Ver pedido en Panel Admin
+          </a>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+    await fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [recipient],
+        subject: `Nuevo pedido ${params.orderNumber} (${formattedTotal}) — Brenki Shop`,
+        html,
+      }),
+      cache: "no-store",
+    });
+  } catch {
+    // Nunca interrumpe el checkout si el servicio de correo falla.
+  }
+}

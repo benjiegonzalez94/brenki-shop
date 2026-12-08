@@ -441,6 +441,17 @@ export const adminStoreSettingsSchema: z.ZodType<AdminStoreSettingsBundle> =
           "Ingresa un correo electrónico de contacto válido.",
         )
         .default(""),
+      orderEmailNotificationsEnabled: z.boolean().default(false),
+      orderNotificationEmail: z
+        .string()
+        .trim()
+        .max(160, "El correo de notificaciones es demasiado largo.")
+        .refine(
+          (value) =>
+            value.length === 0 || z.email().safeParse(value).success,
+          "Ingresa un correo electrónico válido para recibir avisos de pedidos.",
+        )
+        .default(""),
       instagram: z
         .string()
         .trim()
@@ -506,4 +517,14 @@ export const adminStoreSettingsSchema: z.ZodType<AdminStoreSettingsBundle> =
       message:
         "Ingresa un número de WhatsApp válido (mínimo 7 caracteres) cuando WhatsApp está activado.",
       path: ["whatsapp"],
-    });
+    })
+    .refine(
+      (data) =>
+        !data.orderEmailNotificationsEnabled ||
+        data.orderNotificationEmail.length > 0,
+      {
+        message:
+          "Ingresa un correo electrónico destino cuando las notificaciones de pedidos están activadas.",
+        path: ["orderNotificationEmail"],
+      },
+    );

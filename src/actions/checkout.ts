@@ -4,7 +4,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { getCartSnapshotAction } from "@/actions/cart";
-import { sendOrderConfirmationEmail } from "@/lib/email/resend";
+import {
+  sendAdminNewOrderEmail,
+  sendOrderConfirmationEmail,
+} from "@/lib/email/resend";
 import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
 import {
   isPayPhoneConfigured,
@@ -95,6 +98,8 @@ const taxConfigSettingSchema = z.object({
 const storeInfoSettingSchema = z.object({
   whatsapp_enabled: z.boolean().optional(),
   whatsapp: z.string().trim().max(25).optional(),
+  order_email_notifications_enabled: z.boolean().optional(),
+  order_notification_email: z.string().trim().max(160).optional(),
 });
 
 const bankAccountItemSchema = z.object({
@@ -157,6 +162,8 @@ async function loadCheckoutStoreSettings(
   bankTransferInfo: BankTransferAccountInfo;
   whatsappEnabled: boolean;
   whatsapp: string;
+  orderEmailNotificationsEnabled: boolean;
+  orderNotificationEmail: string;
 }> {
   const { data: rows } = await supabase
     .from("store_settings")
@@ -209,6 +216,14 @@ async function loadCheckoutStoreSettings(
   const whatsappEnabled = Boolean(
     whatsappEnabledRaw && whatsapp.trim().length > 0,
   );
+  const orderNotificationEmail = parsedStoreInfo.success
+    ? (parsedStoreInfo.data.order_notification_email ?? "")
+    : "";
+  const orderEmailNotificationsEnabled = Boolean(
+    parsedStoreInfo.success &&
+      parsedStoreInfo.data.order_email_notifications_enabled &&
+      orderNotificationEmail.trim().length > 0,
+  );
 
   const parsedBank = bankAccountsSettingSchema.safeParse(
     settingsByKey.get("bank_accounts"),
@@ -242,6 +257,8 @@ async function loadCheckoutStoreSettings(
     bankTransferInfo,
     whatsappEnabled,
     whatsapp,
+    orderEmailNotificationsEnabled,
+    orderNotificationEmail,
   };
 }
 
@@ -954,7 +971,7 @@ export async function placeOrderAction(
       };
     }
 
-    // Dispara el correo de confirmación en segundo plano sin bloquear la respuesta al cliente.
+    // Dispara el correo de confirmación al cliente en segundo plano sin bloquear la respuesta.
     const customerEmail = user.email?.trim() ?? "";
     if (customerEmail.length > 0) {
       void sendOrderConfirmationEmail({
@@ -963,6 +980,41 @@ export async function placeOrderAction(
         orderNumber: createdOrder.order_number,
         totalCents: createdOrder.total_cents,
         paymentMethod,
+      });
+    }
+
+    // Si el administrador activó las alertas de nuevos pedidos, envía resumen operativo al correo configurado.
+    const storeSettingsForAlert = await loadCheckoutStoreSettings(supabase);
+    if (
+      storeSettingsForAlert.orderEmailNotificationsEnabled &&
+      storeSettingsForAlert.orderNotificationEmail
+    ) {
+      const { NEXT_PUBLIC_APP_URL } = getPublicEnv();
+      const baseUrl = NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
+
+      void sendAdminNewOrderEmail({
+        to: storeSettingsForAlert.orderNotificationEmail,
+        orderNumber: createdOrder.order_number,
+        totalCents: createdOrder.total_cents,
+        paymentMethod,
+        customerEmail,
+        shippingAddress: {
+          recipientName: shippingAddress.recipientName,
+          recipientIdNumber: shippingAddress.recipientIdNumber,
+          phone: shippingAddress.phone,
+          province: shippingAddress.province,
+          city: shippingAddress.city,
+          streetAddress: shippingAddress.streetAddress,
+          reference: shippingAddress.reference,
+        },
+        items: availableItems.map((item) => ({
+          productName: item.productName,
+          colorName: item.colorName,
+          size: item.size,
+          quantity: item.quantity,
+          lineTotalCents: item.lineTotalCents,
+        })),
+        adminOrdersUrl: `${baseUrl}/admin/pedidos`,
       });
     }
 
